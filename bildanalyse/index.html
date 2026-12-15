@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<link rel="stylesheet" href="/lib/fonts/jost.css">
+<title>Bild- und Fotoanalyse · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#c2361f;--acc2:#9e2a17;--accSoft:#fdebe7;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Jost,system-ui,sans-serif;--sans:Jost,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<p class="noPrint" style="text-align:center;margin:30px 0 0"><a href="/#gg25" style="color:var(--acc);font-weight:700">← Zurück zur Kunst-Galaxy</a></p>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "gg25-kunst-bildanalyse",
+  subject: "Kunst · GG25 · Fachvokabular",
+  title: "Bild- und Fotoanalyse",
+  intro: "Analyse-Schritte, Komposition, Farbe, Raum und Fotografie: Trainiere das Fachvokabular für die Bildanalyse – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Übungsseite Bild- und Fotoanalyse",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundbegriffe sicher üben",      xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Fachbegriffe anwenden",          xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Abiturniveau – für Ehrgeizige",  xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"schritte", icon:"🧭", title:"Die Analyse-Schritte", sub:"Vom ersten Eindruck zur Bewertung",
+      basis:[
+        {type:"sort", q:"Bringe die Schritte einer Bildanalyse in die richtige Reihenfolge.", items:["Erster Eindruck","Werkangaben nennen","Bildbeschreibung","Formale Analyse","Interpretation","Bewertung"], hint:"Erst wahrnehmen und beschreiben, dann untersuchen, dann deuten, zum Schluss urteilen.", explain:"Eindruck → Werkangaben → Beschreibung → Analyse → Interpretation → Bewertung."},
+        {type:"choice", q:"Was gehört zu den Werkangaben?", options:["Künstler:in, Titel, Jahr, Technik, Maße","Die Wirkung auf mich","Die Bedeutung der Farben"], a:0, hint:"Das steht meist auf dem Schild neben dem Bild.", explain:"Werkangaben: Künstler:in, Titel, Entstehungsjahr, Technik/Material, Format/Maße, ggf. Standort."},
+        {type:"truefalse", q:"In der Bildbeschreibung deutet man schon, was das Bild bedeutet.", a:false, hint:"Beschreiben heißt: nur sagen, was man sieht.", explain:"Falsch: Die Beschreibung bleibt sachlich und neutral. Gedeutet wird erst in der Interpretation."},
+        {type:"choice", q:"Welche Zeitform nutzt man für die Bildbeschreibung?", options:["Präsens","Präteritum","Futur"], a:0, hint:"Das Bild ist ja jetzt da.", explain:"Beschreibung und Analyse stehen im Präsens."},
+        {type:"gap", q:"In der ___ untersucht man, wie das Bild gemacht ist: Komposition, Farbe, Raum, Licht.", a:["formalen Analyse","Formanalyse","formale Analyse","Analyse"], hint:"Es geht um die Form, nicht um den Inhalt.", explain:"Die formale Analyse (Formanalyse) untersucht die Gestaltungsmittel."},
+        {type:"choice", q:"Was passiert in der Interpretation?", options:["Man deutet die Bedeutung und bezieht die Analyse ein","Man zählt alle Gegenstände auf","Man nennt nur die Maße"], a:0, hint:"Jetzt darf man fragen: Was will das Bild sagen?", explain:"Die Interpretation deutet das Bild – begründet mit den Ergebnissen der Analyse."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie geht man in der Bildbeschreibung sinnvoll vor?", options:["Vom Großen zum Detail, vom Vordergrund zum Hintergrund","Zufällig, wie es einem einfällt","Nur die Farben aufzählen"], a:0, hint:"Der Leser soll sich das Bild vorstellen können.", explain:"Geordnet beschreiben: erst Gesamtüberblick, dann Bildgründe und Details."},
+        {type:"truefalse", q:"„Links“ und „rechts“ werden in der Bildbeschreibung vom Betrachter aus angegeben.", a:true, hint:"Du stehst vor dem Bild.", explain:"Richtig: Seitenangaben gelten aus Sicht der Betrachtenden."},
+        {type:"choice", q:"Welcher Operator gehört zum Anforderungsbereich III?", options:["beschreiben","analysieren","beurteilen"], a:2, hint:"AFB III = eigenes, begründetes Urteil.", explain:"Beschreiben = AFB I, analysieren = AFB II, beurteilen/bewerten = AFB III."},
+        {type:"gap", q:"Eine Skizze, die nur die Hauptlinien und Flächen des Bildaufbaus zeigt, heißt ___.", a:["Kompositionsskizze","Kompositions-Skizze"], hint:"Sie zeigt die Komposition.", explain:"Kompositionsskizze – ein wichtiges Werkzeug der Analyse."},
+        {type:"choice", q:"Was ist eine werkübergreifende (kontextuelle) Interpretation?", options:["Man bezieht Biografie, Epoche oder Entstehungszeit mit ein","Man beschreibt nur Farben","Man misst das Bild aus"], a:0, hint:"Kontext = das Umfeld des Werks.", explain:"Werkübergreifend: Man bezieht Hintergrundwissen ein (Biografie, Epoche, Gesellschaft)."},
+        {type:"truefalse", q:"Eine Bewertung braucht Begründungen aus der Analyse.", a:true, hint:"„Ich finde es schön“ reicht nicht.", explain:"Richtig: Ein Urteil wird mit Beobachtungen und Kriterien begründet."}
+      ],
+      profi:[
+        {type:"choice", q:"Was ist ein „Perzept“?", options:["Die Notiz des ersten, spontanen Eindrucks","Die genaue Bildbeschreibung","Das Urteil am Ende"], a:0, hint:"Von lat. percipere = wahrnehmen.", explain:"Das Perzept hält den ersten Eindruck fest, oft als Skizze oder Stichwortsammlung."},
+        {type:"choice", q:"Was bedeutet „werkimmanent“ interpretieren?", options:["Nur aus dem Bild selbst heraus deuten","Mit Biografie und Epoche deuten","Gar nicht deuten"], a:0, hint:"immanent = innewohnend.", explain:"Werkimmanent: Deutung allein aus dem, was im Werk sichtbar ist."},
+        {type:"sort", q:"Ordne die Operatoren nach Anforderungsbereich (I → III).", items:["beschreiben","analysieren","interpretieren","beurteilen"], hint:"Vom Wiedergeben über das Untersuchen zum Urteilen.", explain:"beschreiben (I) → analysieren (II) → interpretieren (II/III) → beurteilen (III)."},
+        {type:"truefalse", q:"Eine Interpretationshypothese stellt man auf und überprüft sie dann mit der Analyse.", a:true, hint:"Hypothese = Vermutung.", explain:"Richtig: Die Analyse sammelt Belege für (oder gegen) die Deutung."},
+        {type:"gap", q:"Ein kurzer Hinweis auf das Ergebnis am Ende des Analyseteils heißt ___ – er leitet zur Interpretation über.", a:["Zwischenfazit","Zwischen-Fazit","Fazit"], hint:"Zwischen Analyse und Deutung.", explain:"Ein Zwischenfazit bündelt die Analyse und leitet zur Interpretation über."},
+        {type:"choice", q:"Welche Formulierung ist sachlich und passt in eine Beschreibung?", options:["„Im Vordergrund sitzt eine Frau an einem Tisch.“","„Die traurige Frau denkt an ihren Mann.“","„Das Bild ist wunderschön.“"], a:0, hint:"Beschreibung = nur Sichtbares, ohne Wertung.", explain:"Gefühle und Wertungen gehören in Interpretation bzw. Bewertung."}
+      ]},
+    { id:"komposition", icon:"📐", title:"Komposition & Bildaufbau", sub:"Achsen · Goldener Schnitt · Bildgründe",
+      basis:[
+        {type:"choice", q:"Wie nennt man die Einteilung eines Bildes in Vorder-, Mittel- und Hintergrund?", options:["Bildgründe","Bildachsen","Bildformat"], a:0, hint:"Es geht um „Gründe“.", explain:"Vordergrund, Mittelgrund und Hintergrund heißen Bildgründe."},
+        {type:"choice", q:"Ein Bild, das breiter als hoch ist, hat ein …", options:["Querformat","Hochformat","Quadrat"], a:0, hint:"Quer liegt es.", explain:"Breiter als hoch = Querformat."},
+        {type:"truefalse", q:"Eine symmetrische Komposition wirkt meist eher ruhig und ausgewogen.", a:true, hint:"Beide Seiten sind gleich schwer.", explain:"Richtig: Symmetrie wirkt statisch, ruhig, oft feierlich."},
+        {type:"choice", q:"Was wirkt in einer Komposition eher dynamisch?", options:["Diagonalen","Waagerechte","Senkrechte"], a:0, hint:"Schräg = Bewegung.", explain:"Diagonalen erzeugen Bewegung und Spannung."},
+        {type:"gap", q:"Die senkrechte Linie durch die Bildmitte heißt Mittel___.", a:["senkrechte","Senkrechte","vertikale"], hint:"Mittel… + senkrecht.", explain:"Mittelsenkrechte – dazu gibt es die Mittelwaagerechte."},
+        {type:"choice", q:"Wie heißt das Element, das zuerst die Aufmerksamkeit auf sich zieht?", options:["Blickfang","Rahmen","Signatur"], a:0, hint:"Der Blick wird gefangen.", explain:"Der Blickfang ist der optische Schwerpunkt."}
+      ],
+      standard:[
+        {type:"gap", q:"Der Goldene Schnitt teilt eine Strecke etwa im Verhältnis 1 : ___.", a:["1,618","1.618","1,62","1.62","1,6","1.6"], hint:"Etwa 62 % zu 38 %.", explain:"Goldener Schnitt ≈ 1 : 1,618 (ca. 61,8 % zu 38,2 %)."},
+        {type:"choice", q:"Was beschreibt die Drittelregel?", options:["Wichtige Motive liegen auf den Linien, die das Bild in Drittel teilen","Ein Drittel des Bildes bleibt leer","Man benutzt nur drei Farben"], a:0, hint:"Zwei waagerechte und zwei senkrechte Linien.", explain:"Die Drittelregel ist eine vereinfachte Form des Goldenen Schnitts."},
+        {type:"choice", q:"Viele Figuren sind in Dreiecksform angeordnet. Wie nennt man das?", options:["Dreieckskomposition","Streukomposition","Reihung"], a:0, hint:"Typisch in Renaissance-Gemälden.", explain:"Die Dreieckskomposition wirkt stabil und ordnend."},
+        {type:"truefalse", q:"Eine Streukomposition verteilt die Bildelemente ohne klaren Schwerpunkt über die Fläche.", a:true, hint:"„Streuen“.", explain:"Richtig – typisch etwa bei Wimmelbildern."},
+        {type:"choice", q:"Die Linien, an denen der Blick durch das Bild wandert, heißen …", options:["Richtungsbezüge / Blickführung","Konturen","Schraffuren"], a:0, hint:"Sie führen den Blick.", explain:"Richtungsbezüge lenken den Blick der Betrachtenden."},
+        {type:"choice", q:"Welche Wirkung haben betonte Senkrechte (z. B. Säulen, stehende Figuren)?", options:["Würde, Stabilität, Aufstreben","Chaos und Bewegung","Müdigkeit und Schwere"], a:0, hint:"Denk an eine gotische Kathedrale.", explain:"Senkrechte wirken aufstrebend, stabil und feierlich; Waagerechte ruhig; Diagonalen dynamisch."}
+      ],
+      profi:[
+        {type:"choice", q:"Was bezeichnet das „Format“ eines Bildes genau?", options:["Das Verhältnis von Höhe zu Breite (z. B. Hochformat)","Die Farbe des Rahmens","Die Anzahl der Figuren"], a:0, hint:"Hoch, quer, quadratisch, rund …", explain:"Format = Form und Seitenverhältnis der Bildfläche."},
+        {type:"choice", q:"Wenn Motive am Bildrand angeschnitten sind, wirkt das oft …", options:["wie ein zufälliger Ausschnitt, offen über den Rand hinaus","streng geschlossen","völlig symmetrisch"], a:0, hint:"Offene Form.", explain:"Anschnitte erzeugen eine offene Komposition (Ausschnitthaftigkeit)."},
+        {type:"truefalse", q:"Eine geschlossene Komposition bleibt mit ihren Hauptformen innerhalb des Bildes.", a:true, hint:"Gegenteil von offen.", explain:"Richtig: Geschlossene Komposition = in sich ruhend, nichts weist über den Rand."},
+        {type:"gap", q:"Gleichartige Elemente in regelmäßiger Abfolge nennt man ___.", a:["Reihung","Rhythmus","Reihe"], hint:"Wie Säulen in einer Reihe.", explain:"Reihung (bei Variation: Rhythmus) ist ein Ordnungsprinzip."},
+        {type:"choice", q:"Was zeigt eine Kompositionsskizze NICHT?", options:["Feine Details und Texturen","Hauptrichtungen","Gewichtung der Flächen"], a:0, hint:"Sie ist bewusst vereinfacht.", explain:"Die Kompositionsskizze reduziert auf Linien, Flächen, Achsen."},
+        {type:"choice", q:"Ein Element ist im Bild zwar klein, wirkt aber besonders schwer. Woran kann das liegen?", options:["Starker Farb- oder Hell-Dunkel-Kontrast","An der Signatur","Am Rahmen"], a:0, hint:"Kontrast zieht Aufmerksamkeit.", explain:"Das „optische Gewicht“ hängt auch von Farbe und Kontrast ab, nicht nur von der Größe."}
+      ]},
+    { id:"farbe", icon:"🎨", title:"Farbe & Licht", sub:"Itten-Kontraste · Farbfunktionen · Licht",
+      basis:[
+        {type:"choice", q:"Welche Farben gelten als Grundfarben (Primärfarben) im Farbkreis nach Itten?", options:["Rot, Gelb, Blau","Grün, Orange, Violett","Schwarz, Weiß, Grau"], a:0, hint:"Aus ihnen mischt man die anderen.", explain:"Primärfarben nach Itten: Gelb, Rot, Blau."},
+        {type:"choice", q:"Welche Farbe ist die Komplementärfarbe zu Rot?", options:["Grün","Blau","Gelb"], a:0, hint:"Gegenüber im Farbkreis.", explain:"Rot – Grün, Blau – Orange, Gelb – Violett."},
+        {type:"truefalse", q:"Blau gilt meist als kalte Farbe.", a:true, hint:"Denk an Eis und Wasser.", explain:"Richtig: Blau- und Grüntöne wirken kühl, Rot- und Orangetöne warm."},
+        {type:"gap", q:"Der Schatten, den ein Gegenstand auf seine Umgebung wirft, heißt ___schatten.", a:["Schlag","Schlagschatten"], hint:"Er „schlägt“ auf den Boden.", explain:"Schlagschatten – der Schatten am Gegenstand selbst heißt Eigenschatten."},
+        {type:"choice", q:"Was ist der Hell-Dunkel-Kontrast?", options:["Der Gegensatz von hellen und dunklen Farben","Der Gegensatz von Rot und Grün","Viel Farbe neben wenig Farbe"], a:0, hint:"Steht schon im Namen.", explain:"Hell-Dunkel-Kontrast: z. B. Weiß neben Schwarz."},
+        {type:"choice", q:"Wie heißen Farben, die aus zwei Grundfarben gemischt werden?", options:["Sekundärfarben","Tertiärfarben","Grauwerte"], a:0, hint:"Zweite Stufe.", explain:"Orange, Grün, Violett sind Sekundärfarben."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie viele Farbkontraste beschreibt Johannes Itten?", options:["sieben","drei","zwölf"], a:0, hint:"Eine Zahl, die man aus Märchen kennt.", explain:"Itten nennt sieben Farbkontraste."},
+        {type:"choice", q:"Eine Farbe, die zeigt, wie ein Gegenstand „eigentlich“ aussieht (Zitrone = gelb), heißt …", options:["Gegenstandsfarbe / Lokalfarbe","Ausdrucksfarbe","Symbolfarbe"], a:0, hint:"Die Farbe „am Ort“ des Gegenstands.", explain:"Lokal- oder Gegenstandsfarbe: die typische Farbe eines Objekts."},
+        {type:"choice", q:"Ein Pferd ist blau gemalt, um ein Gefühl auszudrücken (Franz Marc). Das ist eine …", options:["Ausdrucksfarbe","Lokalfarbe","Erscheinungsfarbe"], a:0, hint:"Sie drückt etwas aus.", explain:"Ausdrucksfarbe: Farbe wird frei und emotional eingesetzt."},
+        {type:"truefalse", q:"Die Erscheinungsfarbe zeigt, wie eine Farbe unter bestimmtem Licht und in einer bestimmten Umgebung wirkt.", a:true, hint:"Abendlicht färbt alles orange.", explain:"Richtig – wichtig z. B. im Impressionismus."},
+        {type:"gap", q:"Viel von einer Farbe neben wenig von einer anderen: Das ist der ___kontrast.", a:["Quantitäts","Quantitätskontrast","Mengen"], hint:"Quantität = Menge.", explain:"Quantitätskontrast: Mengenverhältnis der Farbflächen."},
+        {type:"choice", q:"Starkes Hell-Dunkel mit dramatischem Licht (z. B. Caravaggio) nennt man …", options:["Chiaroscuro / Helldunkelmalerei","Pointillismus","Grisaille"], a:0, hint:"Italienisch: hell-dunkel.", explain:"Chiaroscuro: starke Licht-Schatten-Kontraste."}
+      ],
+      profi:[
+        {type:"choice", q:"Was ist der Qualitätskontrast?", options:["Gegensatz von leuchtenden und getrübten Farben","Gegensatz von warm und kalt","Gegensatz von viel und wenig"], a:0, hint:"Qualität = Reinheit/Sättigung.", explain:"Qualitätskontrast: reine, gesättigte Farben neben gebrochenen, trüben."},
+        {type:"choice", q:"Ein graues Feld wirkt neben Rot leicht grünlich. Welcher Kontrast ist das?", options:["Simultankontrast","Komplementärkontrast","Quantitätskontrast"], a:0, hint:"Das Auge erzeugt gleichzeitig die Gegenfarbe.", explain:"Simultankontrast: Das Auge „ergänzt“ die Komplementärfarbe."},
+        {type:"choice", q:"Licht fällt sehr flach über eine Oberfläche und macht ihre Struktur sichtbar. Das ist …", options:["Streiflicht","Frontlicht","Gegenlicht"], a:0, hint:"Das Licht „streift“ die Fläche.", explain:"Streiflicht betont Oberflächen und Texturen; Frontlicht wirkt flach; Gegenlicht erzeugt Silhouetten."},
+        {type:"truefalse", q:"Der Farbe-an-sich-Kontrast ist am stärksten bei reinen Grundfarben wie Rot, Gelb und Blau.", a:true, hint:"Bunt gegen bunt.", explain:"Richtig – je reiner die Farben, desto stärker."},
+        {type:"choice", q:"Wofür steht „Symbolfarbe“?", options:["Farbe mit festgelegter Bedeutung (z. B. Gold für das Göttliche)","Farbe, die nur im Licht erscheint","Farbe aus dem Tubenrest"], a:0, hint:"Typisch im Mittelalter.", explain:"Symbolfarbe: Farbe trägt eine vereinbarte Bedeutung."},
+        {type:"gap", q:"Ein Bild, das nur in Grautönen gemalt ist, heißt ___.", a:["Grisaille"], hint:"Französisch, von gris = grau.", explain:"Grisaille – Malerei in Grautönen."}
+      ]},
+    { id:"raum", icon:"🏛️", title:"Raum & Perspektive", sub:"Zentral-, Luft-, Bedeutungsperspektive",
+      basis:[
+        {type:"choice", q:"Bei der Zentralperspektive laufen alle Tiefenlinien auf einen Punkt zu. Wie heißt er?", options:["Fluchtpunkt","Mittelpunkt","Augenpunkt am Rand"], a:0, hint:"Die Linien „fliehen“ in die Tiefe.", explain:"Fluchtpunkt – er liegt auf dem Horizont (Augenhöhe)."},
+        {type:"truefalse", q:"Weiter entfernte Dinge werden kleiner dargestellt, um Tiefe zu erzeugen.", a:true, hint:"Größenabnahme.", explain:"Richtig: Größenabnahme ist ein Raummittel."},
+        {type:"choice", q:"Ein Gegenstand verdeckt teilweise einen anderen. Dieses Raummittel heißt …", options:["Überschneidung / Überdeckung","Spiegelung","Schraffur"], a:0, hint:"Der eine liegt vor dem anderen.", explain:"Überschneidung zeigt, was vorne und was hinten ist."},
+        {type:"choice", q:"Wir sehen ein Motiv von unten. Das ist die …", options:["Froschperspektive","Vogelperspektive","Normalperspektive"], a:0, hint:"Ein Frosch sitzt am Boden.", explain:"Froschperspektive = Untersicht; Vogelperspektive = Aufsicht."},
+        {type:"gap", q:"Die Horizontlinie liegt immer auf der Höhe der ___ des Betrachters.", a:["Augen","Augenhöhe","Augenlinie"], hint:"Stell dich hin und schau geradeaus.", explain:"Horizont = Augenhöhe."},
+        {type:"truefalse", q:"In der Luftperspektive werden ferne Berge blasser und bläulicher dargestellt.", a:true, hint:"Die Luft liegt dazwischen.", explain:"Richtig: Kontraste und Farben nehmen in der Ferne ab."}
+      ],
+      standard:[
+        {type:"choice", q:"Wichtige Personen sind größer gemalt als unwichtige (typisch im Mittelalter). Das nennt man …", options:["Bedeutungsperspektive","Zentralperspektive","Luftperspektive"], a:0, hint:"Größe nach Bedeutung.", explain:"Bedeutungsperspektive: Größe zeigt Rang, nicht Entfernung."},
+        {type:"choice", q:"Warme Farben scheinen nach vorne zu treten, kalte nach hinten. Das ist die …", options:["Farbperspektive","Parallelperspektive","Bedeutungsperspektive"], a:0, hint:"Raum durch Farbe.", explain:"Farbperspektive: warm = nah, kalt = fern."},
+        {type:"truefalse", q:"In der Parallelperspektive bleiben Tiefenlinien parallel und laufen nicht zusammen.", a:true, hint:"Der Name sagt es.", explain:"Richtig – typisch für technische Zeichnungen und asiatische Malerei."},
+        {type:"sort", q:"Ordne die Bildgründe von vorne nach hinten.", items:["Vordergrund","Mittelgrund","Hintergrund","Horizont"], hint:"Vom Betrachter weg.", explain:"Vordergrund → Mittelgrund → Hintergrund → Horizont."},
+        {type:"gap", q:"Eine Zentralperspektive mit zwei Fluchtpunkten heißt ___-Punkt-Perspektive.", a:["Zwei","2","zwei"], hint:"Zähle die Fluchtpunkte.", explain:"Zwei-Punkt-Perspektive (Übereckperspektive)."},
+        {type:"choice", q:"Wer gilt als Entdecker der Zentralperspektive in der Frührenaissance?", options:["Filippo Brunelleschi","Claude Monet","Pablo Picasso"], a:0, hint:"Florentiner Architekt, frühes 15. Jahrhundert.", explain:"Brunelleschi entwickelte sie um 1420, Alberti beschrieb sie 1435/36."}
+      ],
+      profi:[
+        {type:"choice", q:"Der Kubismus (Picasso, Braque) zeigt einen Gegenstand von mehreren Seiten zugleich. Das nennt man …", options:["Mehransichtigkeit / Simultanansicht","Luftperspektive","Bedeutungsperspektive"], a:0, hint:"Gleichzeitig mehrere Ansichten.", explain:"Mehransichtigkeit bricht mit der Zentralperspektive."},
+        {type:"truefalse", q:"Ein hoher Horizont lässt die Betrachtenden eher von oben auf das Geschehen blicken.", a:true, hint:"Horizont = Augenhöhe.", explain:"Richtig: Hoher Horizont → Aufsicht; tiefer Horizont → Untersicht."},
+        {type:"choice", q:"Eine Malerei täuscht so echten Raum vor, dass man sie für Wirklichkeit hält. Das ist …", options:["Trompe-l'œil","Grisaille","Collage"], a:0, hint:"Französisch: „täusche das Auge“.", explain:"Trompe-l'œil: Augentäuschung."},
+        {type:"choice", q:"Welche Wirkung hat eine starke Untersicht (Froschperspektive) auf eine dargestellte Person?", options:["Sie wirkt groß, mächtig, überlegen","Sie wirkt klein und schwach","Sie wirkt neutral"], a:0, hint:"Wir schauen zu ihr hinauf.", explain:"Untersicht steigert Größe und Macht, Aufsicht verkleinert."},
+        {type:"gap", q:"Tiefe durch nach hinten abnehmende Detailschärfe und Kontraste nennt man ___perspektive.", a:["Luft","Luftperspektive","atmosphärische"], hint:"Atmosphäre.", explain:"Luftperspektive (atmosphärische Perspektive) – z. B. bei Leonardo."},
+        {type:"truefalse", q:"Flächige Malerei ohne Raumillusion verzichtet bewusst auf Mittel wie Fluchtpunkt und Schatten.", a:true, hint:"Denk an Matisse oder Ikonen.", explain:"Richtig: Flächigkeit kann bewusst eingesetzt werden."}
+      ]},
+    { id:"foto", icon:"📷", title:"Fotoanalyse", sub:"Einstellungsgröße · Perspektive · Schärfe",
+      basis:[
+        {type:"sort", q:"Ordne die Einstellungsgrößen von „am meisten Umgebung“ zu „am kleinsten Ausschnitt“.", items:["Totale","Halbtotale","Halbnah","Nah","Groß","Detail"], hint:"Von weit weg bis ganz nah.", explain:"Totale → Halbtotale → Halbnah → Nah → Groß → Detail."},
+        {type:"choice", q:"Nur das Gesicht füllt das Bild. Welche Einstellungsgröße ist das?", options:["Großaufnahme","Totale","Halbtotale"], a:0, hint:"Ganz nah am Gesicht.", explain:"Großaufnahme: Kopf/Gesicht bildfüllend."},
+        {type:"choice", q:"Die Kamera ist auf Augenhöhe der Person. Das ist die …", options:["Normalsicht / Augenhöhe","Vogelperspektive","Froschperspektive"], a:0, hint:"Ganz normal, wie im Alltag.", explain:"Normalsicht wirkt neutral und auf Augenhöhe."},
+        {type:"truefalse", q:"Bei der Vogelperspektive schaut die Kamera von oben herab.", a:true, hint:"Ein Vogel fliegt oben.", explain:"Richtig: Aufsicht, Figuren wirken eher klein."},
+        {type:"gap", q:"Der Bereich eines Fotos, der scharf abgebildet ist, heißt ___tiefe.", a:["Schärfen","Schärfentiefe","Tiefenschärfe"], hint:"Wie tief ist es scharf?", explain:"Schärfentiefe (umgangssprachlich auch Tiefenschärfe)."},
+        {type:"choice", q:"Was zeigt die Totale?", options:["Eine ganze Szene mit viel Umgebung","Nur ein Auge","Nur eine Hand"], a:0, hint:"Total = alles.", explain:"Die Totale gibt Überblick über den Ort."}
+      ],
+      standard:[
+        {type:"choice", q:"Eine Person ist vom Kopf bis zur Hüfte zu sehen. Das ist …", options:["Halbnah","Detail","Totale"], a:0, hint:"Ungefähr die halbe Figur.", explain:"Halbnah: etwa ab Hüfte aufwärts. (Nah: etwa ab Brust.)"},
+        {type:"choice", q:"Der Hintergrund ist verschwommen, nur die Person ist scharf. Das nennt man …", options:["geringe Schärfentiefe","große Schärfentiefe","Bewegungsunschärfe"], a:0, hint:"Nur ein kleiner Bereich ist scharf.", explain:"Geringe Schärfentiefe hebt das Motiv vom Hintergrund ab."},
+        {type:"truefalse", q:"Eine lange Belichtungszeit kann bewegte Dinge verwischt zeigen.", a:true, hint:"Der Verschluss ist lange offen.", explain:"Richtig: Bewegungsunschärfe entsteht bei langer Belichtung."},
+        {type:"choice", q:"Ein Teleobjektiv (lange Brennweite) …", options:["holt Fernes heran und lässt Abstände gestaucht wirken","zeigt einen sehr weiten Bildwinkel","verzerrt Gesichter stark nach außen"], a:0, hint:"Tele = fern.", explain:"Tele: kleiner Bildwinkel, Raum wirkt verdichtet. Weitwinkel: großer Bildwinkel, Tiefe wirkt gedehnt."},
+        {type:"gap", q:"Licht von hinten, das Motive als Silhouette erscheinen lässt, heißt ___licht.", a:["Gegen","Gegenlicht"], hint:"Es kommt dir entgegen.", explain:"Gegenlicht erzeugt Silhouetten und Lichtsäume."},
+        {type:"choice", q:"Was unterscheidet ein inszeniertes von einem dokumentarischen Foto?", options:["Beim inszenierten Foto wird die Szene bewusst arrangiert","Inszenierte Fotos sind immer schwarz-weiß","Dokumentarische Fotos sind immer unscharf"], a:0, hint:"Inszenieren = arrangieren wie im Theater.", explain:"Inszeniert: geplant und gestellt. Dokumentarisch: hält eine reale Situation fest."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie verändert sich die Schärfentiefe, wenn man die Blende weiter öffnet (kleinere Blendenzahl, z. B. f/2)?", options:["Sie wird geringer","Sie wird größer","Sie bleibt gleich"], a:0, hint:"Offene Blende = Porträt mit unscharfem Hintergrund.", explain:"Kleine Blendenzahl (offene Blende) → geringe Schärfentiefe."},
+        {type:"truefalse", q:"Eine Bildunterschrift kann die Deutung eines Fotos stark verändern.", a:true, hint:"Kontext!", explain:"Richtig: Text und Veröffentlichungsort lenken die Wahrnehmung."},
+        {type:"choice", q:"Eine schräg gekippte Kamera (Horizont schief) erzeugt meist …", options:["Unruhe und Spannung","Ruhe und Ordnung","Neutralität"], a:0, hint:"Die Welt gerät aus dem Gleichgewicht.", explain:"Gekippte Kamera (gekantete Einstellung): Dynamik, Verunsicherung."},
+        {type:"choice", q:"Was ist ein „Anschnitt“ in der Fotografie?", options:["Ein Motiv wird vom Bildrand abgeschnitten","Ein Riss im Papier","Ein Schnitt im Film"], a:0, hint:"Es geht um den Bildrand.", explain:"Anschnitt erzeugt Nähe und Ausschnitthaftigkeit."},
+        {type:"sort", q:"Ordne die Arbeitsschritte einer Fotoanalyse.", items:["Erster Eindruck","Angaben zum Foto (Fotograf:in, Jahr, Kontext)","Beschreibung des Motivs","Fotografische Mittel analysieren","Interpretation","Beurteilung"], hint:"Wie bei der Bildanalyse.", explain:"Gleiche Struktur wie bei der Bildanalyse – mit fotografischen Mitteln."},
+        {type:"gap", q:"Die Wirkung, die durch einen großen Bildwinkel entsteht (Raum wirkt tief, nahe Dinge groß), kommt von einem ___objektiv.", a:["Weitwinkel","Weitwinkelobjektiv"], hint:"Weiter Winkel.", explain:"Weitwinkelobjektiv: großer Bildwinkel, betonte Tiefe."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Die Schritte der Bildanalyse", rows:[["1 · Erster Eindruck","Spontane Wirkung notieren (Perzept)"],["2 · Werkangaben","Künstler:in, Titel, Jahr, Technik, Maße, Standort"],["3 · Beschreibung","Sachlich, im Präsens, vom Großen zum Detail, Seiten aus Betrachtersicht"],["4 · Formale Analyse","Komposition, Farbe, Licht, Raum, Form, Malweise – mit Skizzen"],["5 · Interpretation","Bedeutung deuten: werkimmanent und werkübergreifend (Kontext)"],["6 · Bewertung","Begründetes Urteil mit Kriterien"]]},
+    {title:"Komposition", rows:[["Bildgründe","Vorder-, Mittel-, Hintergrund"],["Achsen","Mittelsenkrechte, Mittelwaagerechte, Diagonalen"],["Goldener Schnitt","≈ 1 : 1,618 · vereinfacht: Drittelregel"],["Ordnungen","Symmetrie / Asymmetrie · Dreieck · Reihung · Streuung"],["Wirkung","Waagerecht = ruhig · Diagonale = dynamisch · offen / geschlossen"]]},
+    {title:"Farbe & Licht", rows:[["Farbkreis (Itten)","Primär: Gelb, Rot, Blau · Sekundär: Orange, Grün, Violett"],["Komplementär","Rot–Grün · Blau–Orange · Gelb–Violett"],["7 Kontraste","Farbe an sich · Hell-Dunkel · Kalt-Warm · Komplementär · Simultan · Qualität · Quantität"],["Farbfunktionen","Lokalfarbe · Erscheinungsfarbe · Ausdrucksfarbe · Symbolfarbe"],["Licht","Eigenschatten · Schlagschatten · Streif-, Gegen-, Seitenlicht · Chiaroscuro"]]},
+    {title:"Raum", rows:[["Zentralperspektive","Fluchtpunkt auf dem Horizont (= Augenhöhe)"],["Weitere Perspektiven","Parallel · Luft · Farbe · Bedeutung"],["Raummittel","Überschneidung · Größenabnahme · Höhenlage · Schatten"],["Blickwinkel","Frosch (Untersicht) · Normal · Vogel (Aufsicht)"]]},
+    {title:"Fotoanalyse", rows:[["Einstellungsgrößen","Totale · Halbtotale · Halbnah · Nah · Groß · Detail"],["Kamera","Normalsicht · Ober-/Untersicht · gekippte Kamera"],["Technik","Schärfentiefe (Blende) · Brennweite (Weitwinkel/Tele) · Belichtungszeit"],["Kontext","inszeniert / dokumentarisch · Bildunterschrift · Veröffentlichungsort"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Schau noch einmal genau hin.","Kein Problem – genau so lernt man sehen.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Scharf beobachtet! 👁️","Genau so! ✅","Fachbegriff sitzt! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Betrachter:in","Beschreiber:in","Analytiker:in","Interpret:in","Kunstkritiker:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#c2361f","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+<script src="/warp-in.js?v=5"></script>
+</body>
+</html>
