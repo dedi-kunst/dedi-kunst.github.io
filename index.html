@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meine Kunst-Galaxy</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500;9..144,600;9..144,700,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<link href="/lib/fonts/jost.css" rel="stylesheet">
 <style>
 /* VOICE: edel, ruhig, aber einladend – ein Lehrerzimmer mit Humor
    IDEA: eine kleine Lernwelt – ein Planet, um den Schlüssel, Buch, Zahnrad und Sterne kreisen
@@ -19,7 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,16px)}
 header{position:relative;overflow:hidden;color:#fff;padding:44px 0 96px;
   background:radial-gradient(700px 380px at 80% 20%,rgba(216,173,116,.22),transparent 65%),
@@ -41,10 +41,10 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;
 .hello{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--bronze3);background:rgba(216,173,116,.14);border:1px solid rgba(216,173,116,.35);border-radius:99px;padding:6px 14px;margin:0 0 16px}
 .hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
-h1{font:600 clamp(40px,6.4vw,72px)/1.02 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h1{font:600 clamp(40px,6.4vw,72px)/1.02 Jost,system-ui,sans-serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
 h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(--bronze2) 30%,#fff3dc 45%,var(--bronze2) 60%,var(--bronze) 100%) 0 0/250% 100%;animation:shimmer 6s ease-in-out infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
-.academy-cta{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:9px 18px 9px 14px;border-radius:99px;background:#f7efe2;color:#14223a;border:1px solid rgba(216,173,116,.7);font:700 15px/1.2 "Nunito Sans",sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
+.academy-cta{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:9px 18px 9px 14px;border-radius:99px;background:#f7efe2;color:#14223a;border:1px solid rgba(216,173,116,.7);font:700 15px/1.2 Jost,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
 .academy-cta small{font-weight:600;font-size:13.5px;color:#7a5a34}
 .academy-cta .arr{color:#b5854b;transition:transform .15s ease}
 .academy-cta:hover{background:#fffaf2;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.24)}
@@ -54,22 +54,22 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(-
 @media(max-width:600px){.academy-cta{gap:6px;padding:8px 13px 8px 11px;font-size:13.5px}.academy-cta small{font-size:12px}}
 .sub{margin:0 0 22px;font-size:18px;color:#c7d1df;max-width:34em}
 .search{position:relative;display:block;width:min(100%,400px)}
-.search input{width:100%;font:16px "Nunito Sans",sans-serif;padding:13px 44px 13px 46px;border-radius:99px;border:1.5px solid rgba(216,173,116,.45);background:rgba(255,255,255,.07);color:#fff;min-height:50px}
+.search input{width:100%;font:16px Jost,sans-serif;padding:13px 44px 13px 46px;border-radius:99px;border:1.5px solid rgba(216,173,116,.45);background:rgba(255,255,255,.07);color:#fff;min-height:50px}
 .search input::-webkit-search-cancel-button{display:none}
 .search input::placeholder{color:rgba(255,255,255,.65)}
 .search input:focus{background:#fff;color:#14223a;outline:none;border-color:var(--bronze2);box-shadow:0 0 0 4px rgba(216,173,116,.3)}
 .search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;pointer-events:none;stroke:var(--bronze3)}
 .search input:focus~svg{stroke:var(--bronze)}
-.search .q-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(216,173,116,.24);color:#fff;font:800 16px/1 "Nunito Sans",sans-serif;cursor:pointer;display:grid;place-items:center}
+.search .q-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(216,173,116,.24);color:#fff;font:800 16px/1 Jost,sans-serif;cursor:pointer;display:grid;place-items:center}
 .search .q-clear[hidden]{display:none}
 .search input:focus~.q-clear{background:rgba(20,34,58,.12);color:#14223a}
 .q-status{margin:10px 0 0;min-height:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .q-status[hidden]{display:none}
-.q-jump{border:1px solid rgba(216,173,116,.55);background:rgba(216,173,116,.2);color:var(--bronze3);border-radius:99px;padding:6px 14px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}
+.q-jump{border:1px solid rgba(216,173,116,.55);background:rgba(216,173,116,.2);color:var(--bronze3);border-radius:99px;padding:6px 14px;font:700 14px Jost,sans-serif;cursor:pointer}
 .q-jump:hover{background:rgba(216,173,116,.34);color:#fff}
 .intro-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 20px}
 .intro-row .intro{margin:0}
-.search-back{border:1px solid rgba(216,173,116,.45);background:rgba(255,255,255,.08);color:var(--bronze3);border-radius:99px;padding:7px 14px;font:700 14px "Nunito Sans",sans-serif;cursor:pointer}
+.search-back{border:1px solid rgba(216,173,116,.45);background:rgba(255,255,255,.08);color:var(--bronze3);border-radius:99px;padding:7px 14px;font:700 14px Jost,sans-serif;cursor:pointer}
 .search-back:hover{background:rgba(216,173,116,.24);color:#fff}
 .world{width:100%;max-width:420px;justify-self:end;aspect-ratio:1}
 .world svg{width:100%;height:100%;overflow:visible;transition:transform .6s cubic-bezier(.2,.7,.3,1)}
@@ -89,10 +89,10 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(-
 .tabs{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px;box-shadow:0 18px 40px -16px rgba(15,29,51,.45)}
 @media (max-width:1100px) and (min-width:601px){.tabs{grid-template-columns:repeat(3,1fr)}}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px "Nunito Sans",sans-serif;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:10px 8px;min-height:50px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.tabs button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px Jost,sans-serif;border:0;background:transparent;color:var(--mut);border-radius:99px;padding:10px 8px;min-height:50px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
 .tabs button:hover{background:var(--chip);color:var(--ink)}
 .tabs button[aria-selected=true]{background:var(--navy);color:#fff;box-shadow:inset 0 0 0 1.5px var(--bronze)}
-.tabs .n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:22px;padding:0 7px;border-radius:11px;font:800 13px/1 "Nunito Sans",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;background:var(--chip);color:var(--mut)}
+.tabs .n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:28px;height:22px;padding:0 7px;border-radius:11px;font:800 13px/1 Jost,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;background:var(--chip);color:var(--mut)}
 .tabs button[aria-selected=true] .n{background:var(--bronze2);color:var(--navy)}
 #panels{padding-top:34px;padding-bottom:48px}
 .panel[hidden]{display:none}
@@ -118,7 +118,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(-
 .card:hover .ico{transform:rotate(-10deg) scale(1.08)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(216,173,116,.16),transparent 45%);opacity:0;transition:opacity .25s}
 .card:hover::after{opacity:1}
-.card h3{margin:0;font:600 21px/1.18 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100}
+.card h3{margin:0;font:600 21px/1.18 Jost,system-ui,sans-serif;font-variation-settings:"SOFT" 100}
 .card .sec{display:block;font-size:13px;font-weight:700;color:var(--bronze);margin-bottom:2px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:13.5px;font-weight:600;background:var(--chip);color:var(--mut);border-radius:99px;padding:3px 11px;line-height:1.45}
@@ -150,7 +150,7 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
 .peek .hand{transform-box:fill-box;transform-origin:50% 100%;animation:hand 14s ease-in-out infinite;animation-delay:3s}
 @keyframes hand{0%,38%,60%,100%{rotate:0deg}42%,50%{rotate:-30deg}46%,54%{rotate:25deg}}
 .sound{position:absolute;top:14px;right:max(4vw,16px);z-index:3;display:flex;gap:8px}
-.sound button{display:flex;align-items:center;gap:7px;font:700 14px "Nunito Sans",sans-serif;color:var(--bronze3);background:rgba(15,29,51,.55);border:1px solid rgba(216,173,116,.4);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,color .2s}
+.sound button{display:flex;align-items:center;gap:7px;font:700 14px Jost,sans-serif;color:var(--bronze3);background:rgba(15,29,51,.55);border:1px solid rgba(216,173,116,.4);border-radius:99px;padding:8px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(6px);transition:background .2s,color .2s}
 .sound button:hover{background:rgba(216,173,116,.2)}
 .sound button[aria-pressed=true]{background:var(--bronze2);color:var(--navy);border-color:var(--bronze2)}
 .sound .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}
@@ -162,8 +162,8 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
 #warp canvas{position:absolute;inset:0;width:100%;height:100%}
 #warp .dest{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#fff;padding:20px}
 #warp .big{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle at 35% 30%,#fff7e6,var(--bronze2) 60%,var(--bronze));box-shadow:0 0 60px 10px rgba(216,173,116,.45)}
-#warp .lab{font:600 15px "Nunito Sans",sans-serif;color:var(--bronze3);letter-spacing:.02em}
-#warp .ttl{font:600 clamp(28px,5vw,46px)/1.1 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100;max-width:16em;text-wrap:balance}
+#warp .lab{font:600 15px Jost,sans-serif;color:var(--bronze3);letter-spacing:.02em}
+#warp .ttl{font:600 clamp(28px,5vw,46px)/1.1 Jost,system-ui,sans-serif;font-variation-settings:"SOFT" 100;max-width:16em;text-wrap:balance}
 #warp.wgo{animation:wIn .9s cubic-bezier(.6,0,.4,1) forwards}
 #warp.wgo .big{animation:bigIn 1.6s cubic-bezier(.2,.8,.3,1) both .25s}
 #warp.wgo .dest{animation:dOut .5s ease-in forwards 1.35s}
@@ -280,7 +280,7 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 /* Galaxie-Foto als Hintergrund (Spiralgalaxie NGC 4414, Hubble-Weltraumteleskop · Bild: NASA / Hubble Heritage Team, gemeinfrei) */
 header{background:linear-gradient(180deg,rgba(8,14,30,.45),rgba(8,14,30,.25) 45%,rgba(15,29,51,.85)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center 42%/cover no-repeat,linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
 .cosmos{background:linear-gradient(180deg,rgba(15,29,51,.97) 0,rgba(15,29,51,.88) 260px,rgba(20,41,77,.9) 100%),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center/cover no-repeat fixed,#0f1d33}
-.photo-credit{position:absolute;left:14px;top:10px;margin:0;z-index:3;font:600 11px/1.2 "Nunito Sans",system-ui,sans-serif;color:rgba(255,255,255,.6);pointer-events:auto}
+.photo-credit{position:absolute;left:14px;top:10px;margin:0;z-index:3;font:600 11px/1.2 Jost,system-ui,sans-serif;color:rgba(255,255,255,.6);pointer-events:auto}
 .photo-credit a{color:inherit}
 h1{font-weight:800}
 
@@ -310,6 +310,15 @@ header .sky::before{content:"";position:absolute;inset:0;pointer-events:none;opa
   radial-gradient(circle at 62% 70%,#2bb07f 0 4px,transparent 5px),radial-gradient(circle at 30% 80%,#3d6bff 0 6px,transparent 7px)}
 .world svg{overflow:visible}
 h1 em{background:linear-gradient(100deg,#ffd23f 0%,#ff9a3d 40%,#e2553b 70%,#ff7aa8 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
+
+/* Bauhaus-Schrift Jost: klar, geometrisch, gut lesbar */
+body,button,input,select,textarea{font-family:Jost,system-ui,sans-serif}
+h1,h2,h3{font-family:Jost,system-ui,sans-serif;letter-spacing:-.01em}
+h1{font-weight:700!important}
+h1 em{font-style:normal!important}
+.card h3{font-weight:600!important}
+.tabs button,.go,.tags span{letter-spacing:.01em}
+body{font-weight:500}.card p,.intro{font-weight:500}
 </style>
 </head>
 <body>
@@ -404,7 +413,7 @@ h1 em{background:linear-gradient(100deg,#ffd23f 0%,#ff9a3d 40%,#e2553b 70%,#ff7a
 
 <div class="wrap tabbar"><div class="tabs" role="tablist" id="tabs"></div></div>
 <main class="wrap" id="panels"></main>
-<div class="wrap" style="text-align:center;margin:28px auto 0"><button type="button" onclick="window.LWGate&&LWGate.lock()" style="border:1px solid rgba(216,173,116,.5);background:rgba(255,255,255,.08);color:inherit;border-radius:99px;padding:8px 16px;font:700 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;opacity:.8">🔒 Dieses Gerät wieder sperren</button></div>
+<div class="wrap" style="text-align:center;margin:28px auto 0"><button type="button" onclick="window.LWGate&&LWGate.lock()" style="border:1px solid rgba(216,173,116,.5);background:rgba(255,255,255,.08);color:inherit;border-radius:99px;padding:8px 16px;font:700 14px Jost,system-ui,sans-serif;cursor:pointer;opacity:.8">🔒 Dieses Gerät wieder sperren</button></div>
 <footer class="wrap" aria-hidden="true"></footer>
 <div id="warp" aria-hidden="true"><canvas id="wc"></canvas><div class="dest"><div class="big" id="wIco"></div><div class="lab">Betrete …</div><div class="ttl" id="wTtl"></div></div></div>
 <script>
