@@ -1,1 +1,1 @@
-# dedi-kunst.githup.io
+# dedi-kunst.github.io
