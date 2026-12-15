@@ -225,62 +225,14 @@ h1{color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.55)}
 .sub{color:#fff!important;font-size:19px!important;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .photo-credit{position:absolute;left:14px;top:10px;margin:0;z-index:3;font:600 12px/1.2 "Nunito Sans",system-ui,sans-serif;color:rgba(255,255,255,.8)}
 .photo-credit a{color:inherit}
+
+/* Kunst-Landschaft */
+.artsway{transform-box:fill-box;transform-origin:50% 0;animation:artSway 7s ease-in-out infinite}@keyframes artSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}@media (prefers-reduced-motion:reduce){.artsway{animation:none}}
 </style>
 </head>
 <body>
 <div class="surface" id="surface" aria-hidden="true">
-<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
-  <defs>
-    <linearGradient id="sfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcefff"/><stop offset=".5" stop-color="#eef6ff"/><stop offset=".85" stop-color="#f4fbef"/></linearGradient>
-    <radialGradient id="sfPl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#eafff6"/><stop offset=".5" stop-color="#9fdcc8"/><stop offset="1" stop-color="#6bb7a6"/></radialGradient>
-    <linearGradient id="sfG1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9c8"/><stop offset="1" stop-color="#bfe0b6"/></linearGradient>
-    <linearGradient id="sfG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d89a"/><stop offset="1" stop-color="#94cc86"/></linearGradient>
-    <linearGradient id="sfG3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c475"/><stop offset="1" stop-color="#6fb260"/></linearGradient>
-    <linearGradient id="sfDome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f9ff"/><stop offset="1" stop-color="#d5e5fb"/></linearGradient>
-  </defs>
-  <rect width="1600" height="900" fill="url(#sfSky)"/>
-  <!-- Himmel: Ringplanet, Mond, Funkeln -->
-  <g opacity=".9"><circle cx="1010" cy="170" r="92" fill="url(#sfPl)"/>
-    <ellipse cx="1010" cy="178" rx="150" ry="30" fill="none" stroke="#a9c4f0" stroke-width="7" opacity=".6" transform="rotate(-12 1010 178)"/>
-    <path d="M918 160a92 92 0 0 0 184 0" fill="none"/></g>
-  <g opacity=".85"><circle cx="560" cy="120" r="34" fill="#fff8ec"/><circle cx="550" cy="112" r="7" fill="#f1e3cf"/><circle cx="572" cy="130" r="5" fill="#f1e3cf"/></g>
-  <g fill="#9fc8ee"><path class="spark" d="M300 210l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" opacity=".7"/><path class="spark" style="animation-delay:-1.2s" d="M1300 300l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".6"/><path class="spark" style="animation-delay:-2.1s" d="M760 260l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" opacity=".6"/><path class="spark" style="animation-delay:-.6s" d="M1460 140l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" opacity=".5"/></g>
-  <g class="land">
-    <!-- ferne Hügel -->
-    <path d="M0 600 C180 560 320 585 470 565 C640 540 760 580 900 560 C1060 538 1200 575 1340 555 C1460 540 1540 560 1600 552 V900 H0Z" fill="url(#sfG1)"/>
-    <!-- kleiner Wasserfall -->
-    <path d="M1296 560 q8 40 4 95 h16 q-6-55 -6-95z" fill="#bfe7f6" opacity=".85"/>
-    <!-- mittlere Hügel -->
-    <path d="M0 665 C150 640 300 668 450 650 C620 628 720 672 880 655 C1040 637 1180 668 1320 650 C1450 634 1540 650 1600 645 V900 H0Z" fill="url(#sfG2)"/>
-    <!-- Kuppel-Station -->
-    <g transform="translate(905 655)">
-      <rect x="-6" y="-120" width="4" height="62" fill="#b8c3d6"/><circle class="blink" cx="-4" cy="-124" r="6" fill="#ff9a5c"/>
-      <path d="M-80 0a80 80 0 0 1 160 0z" fill="url(#sfDome)" stroke="#c4d2e6" stroke-width="4"/>
-      <path d="M-50 -30q20-26 50-30" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
-      <rect x="-14" y="-38" width="28" height="38" rx="14" fill="#c9d8ee"/>
-      <circle cx="-44" cy="-22" r="8" fill="#ffe3a8"/><circle cx="44" cy="-22" r="8" fill="#ffe3a8"/>
-      <rect x="80" y="-30" width="70" height="30" rx="15" fill="#eef4fc" stroke="#c4d2e6" stroke-width="3"/><circle cx="118" cy="-15" r="6" fill="#ffe3a8"/>
-    </g>
-    <!-- Flagge -->
-    <g transform="translate(650 655)"><rect x="0" y="-90" width="4" height="92" fill="#9aa6ba"/><path d="M4 -88h52l-12 16 12 16H4z" fill="#f2b84b"/><path d="M24 -76l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff7e8"/></g>
-    <!-- Bäume -->
-    <g><rect x="529" y="625" width="7" height="40" rx="3" fill="#a5845f"/><circle cx="532" cy="616" r="26" fill="#5fae5a"/><circle cx="522" cy="608" r="10" fill="#7cc674" opacity=".8"/><rect x="566" y="640" width="6" height="26" rx="3" fill="#a5845f"/><circle cx="569" cy="634" r="17" fill="#6fbb65"/><rect x="1157" y="615" width="7" height="40" rx="3" fill="#a5845f"/><circle cx="1160" cy="606" r="28" fill="#5fae5a"/><circle cx="1150" cy="597" r="10" fill="#7cc674" opacity=".8"/><rect x="1195" y="632" width="6" height="24" rx="3" fill="#a5845f"/><circle cx="1198" cy="626" r="16" fill="#6fbb65"/><circle cx="300" cy="598" r="20" fill="#7cc674" opacity=".7"/><circle cx="330" cy="604" r="15" fill="#7cc674" opacity=".7"/><circle cx="1430" cy="592" r="22" fill="#7cc674" opacity=".7"/></g>
-    <!-- vordere Wiese mit Seen und Blumen -->
-    <path d="M0 730 C200 705 360 735 560 718 C760 700 880 738 1080 722 C1260 708 1420 732 1600 718 V900 H0Z" fill="url(#sfG3)"/>
-    <g fill="#8ccfe8"><ellipse cx="240" cy="790" rx="72" ry="14"/><ellipse cx="640" cy="826" rx="96" ry="17"/><ellipse cx="1380" cy="780" rx="60" ry="12"/></g>
-    <g fill="#d6f1fb" opacity=".8"><ellipse cx="225" cy="786" rx="30" ry="4"/><ellipse cx="620" cy="820" rx="40" ry="5"/><ellipse cx="1370" cy="777" rx="24" ry="3"/></g>
-    <g><g fill="#ffd36e"><circle cx="420" cy="752" r="5"/><circle cx="436" cy="760" r="4"/><circle cx="1240" cy="760" r="5"/><circle cx="610" cy="860" r="5"/><circle cx="1500" cy="850" r="5"/></g><g fill="#ff9fb4"><circle cx="404" cy="762" r="4"/><circle cx="1256" cy="752" r="4"/><circle cx="626" cy="868" r="4"/><circle cx="120" cy="840" r="5"/><circle cx="1010" cy="790" r="4"/></g><g fill="#c7b6f5"><circle cx="1226" cy="770" r="4"/><circle cx="140" cy="828" r="4"/><circle cx="1000" cy="800" r="4"/></g></g>
-    <!-- fröhliche Menschen vor der Station + niedliche Tiere (per Skript gezeichnet) -->
-    <g id="life"></g>
-    <!-- kleiner Rover -->
-    <g class="rover"><g transform="translate(0 708)">
-      <rect x="0" y="-26" width="56" height="20" rx="8" fill="#fff" stroke="#c4d2e6" stroke-width="3"/>
-      <rect x="30" y="-40" width="4" height="16" fill="#9aa6ba"/><rect x="24" y="-46" width="18" height="8" rx="3" fill="#8fb8ec"/>
-      <circle class="wheel" cx="10" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
-      <circle class="wheel" cx="46" cy="-4" r="8" fill="#6d7a90" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>
-    </g></g>
-  </g>
-</svg></div>
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef8"/><stop offset=".6" stop-color="#f6f3ec"/><stop offset="1" stop-color="#efe8da"/></linearGradient></defs><rect width="1600" height="900" fill="url(#artSky)"/><circle cx="1320" cy="170" r="92" fill="#e2553b" opacity=".18"/><rect x="170" y="120" width="120" height="120" fill="#002fa7" opacity=".14" transform="rotate(-8 230 180)"/><path d="M760 90l70 120h-140z" fill="#ffd23f" opacity=".3"/><g class="land"><path d="M-60 900 L-60 639 L48 626 L155 616 L262 630 L370 649 L478 654 L585 651 L692 648 L800 621 L908 614 L1015 636 L1122 647 L1230 666 L1338 658 L1445 645 L1552 619 L1660 620 L1660 900Z" fill="#e7dfcc"/><path d="M-80 659 L-7 667 L67 662 L140 649 L213 641 L287 636 L360 639 L433 647 L507 651 L580 658 L653 667 L727 659 L800 653 L873 637 L947 636 L1020 640 L1093 643 L1167 658 L1240 665 L1313 660 L1387 655 L1460 650 L1533 645 L1607 635 L1680 635" fill="none" stroke="#d9a62e" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/><path d="M-60 900 L-60 709 L48 712 L155 713 L262 688 L370 684 L478 682 L585 690 L692 712 L800 711 L908 709 L1015 688 L1122 677 L1230 683 L1338 703 L1445 706 L1552 714 L1660 712 L1660 900Z" fill="#dcd2bb"/><path d="M-80 697 L-7 693 L67 698 L140 703 L213 711 L287 719 L360 722 L433 716 L507 708 L580 697 L653 696 L727 697 L800 704 L873 711 L947 717 L1020 722 L1093 716 L1167 708 L1240 701 L1313 694 L1387 698 L1460 707 L1533 716 L1607 722 L1680 722" fill="none" stroke="#002fa7" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/><path d="M-80 734 L-7 727 L67 720 L140 722 L213 720 L287 729 L360 738 L433 737 L507 739 L580 735 L653 724 L727 721 L800 721 L873 723 L947 731 L1020 734 L1093 738 L1167 737 L1240 734 L1313 730 L1387 722 L1460 722 L1533 723 L1607 731 L1680 734" fill="none" stroke="#e2553b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity="0.35"/><path d="M-60 900 L-60 755 L48 762 L155 780 L262 782 L370 783 L478 774 L585 756 L692 756 L800 764 L908 778 L1015 776 L1122 779 L1230 766 L1338 766 L1445 759 L1552 754 L1660 781 L1660 900Z" fill="#cfc4aa"/><path d="M-80 809 L-7 806 L67 796 L140 791 L213 794 L287 795 L360 800 L433 804 L507 808 L580 808 L653 804 L727 796 L800 793 L873 792 L947 796 L1020 802 L1093 807 L1167 808 L1240 807 L1313 802 L1387 795 L1460 791 L1533 792 L1607 794 L1680 799" fill="none" stroke="#2bb07f" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="0.30"/><g transform="translate(150 520)"><path d="M40 250L95 0M180 250L125 0M110 0v270" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/><path d="M30 175h160" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/><rect x="20" y="20" width="180" height="150" fill="#fff" stroke="#1d1d24" stroke-width="4"/><rect x="20" y="20" width="70" height="90" fill="#e2553b"/><rect x="90" y="110" width="110" height="60" fill="#002fa7"/><rect x="150" y="20" width="50" height="50" fill="#ffd23f"/><path d="M90 20v150M20 110h180M150 20v90M90 70h110" stroke="#1d1d24" stroke-width="7"/></g><g transform="translate(330 800) rotate(-12) scale(.8)"><path d="M0 30q10-40 70-36q60 4 66 36q4 22-20 20q-18-2-16 14q2 18-30 16q-70-6-70-50z" fill="#e9c896" stroke="#1d1d24" stroke-width="3"/><circle cx="30" cy="12" r="9" fill="#e2553b"/><circle cx="58" cy="2" r="9" fill="#ffd23f"/><circle cx="88" cy="6" r="9" fill="#002fa7"/><circle cx="108" cy="22" r="8" fill="#2bb07f"/><ellipse cx="40" cy="42" rx="9" ry="7" fill="#efe8da" stroke="#1d1d24" stroke-width="2"/></g><g><rect x="560" y="780" width="70" height="40" fill="#fbfaf6" stroke="#1d1d24" stroke-width="3"/><path d="M569 780 L581 757 L569 734 L581 711 L569 688 L581 665 L569 642 L581 619 L569 596 L581 573 L569 550 L581 527 L569 504 L581 481 L569 458 L621 458 L609 481 L621 504 L609 527 L621 550 L609 573 L621 596 L609 619 L621 642 L609 665 L621 688 L609 711 L621 734 L609 757 L621 780 Z" fill="#d9a62e" stroke="#1d1d24" stroke-width="3" stroke-linejoin="round"/></g><rect x="760" y="760" width="150" height="60" fill="#fbfaf6" stroke="#1d1d24" stroke-width="3"/><path d="M770 760q-10-90 70-110q80-14 75 60q-4 56-70 52q-60-2-75-2z" fill="#2bb07f" stroke="#1d1d24" stroke-width="4"/><ellipse cx="842" cy="715" rx="22" ry="28" fill="#efe8da" stroke="#1d1d24" stroke-width="4"/><g transform="translate(980 560)"><rect width="140" height="170" fill="#002fa7" stroke="#1d1d24" stroke-width="4"/><path d="M20 170l-12 90M120 170l12 90" stroke="#1d1d24" stroke-width="6"/></g><g transform="translate(1340 400)"><path d="M0 0v300" stroke="#1d1d24" stroke-width="3"/><g class="artsway"><path d="M-150 60h220" stroke="#1d1d24" stroke-width="4"/><path d="M-150 60v40M70 60v20" stroke="#1d1d24" stroke-width="2"/><circle cx="-150" cy="112" r="22" fill="#e2553b"/><path d="M40 80h110" stroke="#1d1d24" stroke-width="4"/><path d="M40 80v30M150 80v40" stroke="#1d1d24" stroke-width="2"/><circle cx="40" cy="122" r="16" fill="#ffd23f"/><ellipse cx="150" cy="135" rx="28" ry="18" fill="#002fa7"/></g></g><rect x="1300" y="700" width="80" height="120" fill="#fbfaf6" stroke="#1d1d24" stroke-width="3"/><g transform="translate(470 820) scale(1.00 1.00)"><circle cx="0" cy="-150" r="18" fill="#1d1d24"/><path d="M-26 -126q26-12 52 0l8 70h-68z" fill="#5b6b8a"/><path d="M-14 -58v58M14 -58v58" stroke="#1d1d24" stroke-width="12" stroke-linecap="round"/></g><g transform="translate(700 820) scale(-0.95 0.95)"><circle cx="0" cy="-150" r="18" fill="#1d1d24"/><path d="M-26 -126q26-12 52 0l8 70h-68z" fill="#e0457b"/><path d="M-14 -58v58M14 -58v58" stroke="#1d1d24" stroke-width="12" stroke-linecap="round"/></g><g transform="translate(1210 820) scale(1.05 1.05)"><circle cx="0" cy="-150" r="18" fill="#1d1d24"/><path d="M-26 -126q26-12 52 0l8 70h-68z" fill="#3d4a5c"/><path d="M-14 -58v58M14 -58v58" stroke="#1d1d24" stroke-width="12" stroke-linecap="round"/></g><g transform="translate(1250 820) scale(-0.90 0.90)"><circle cx="0" cy="-150" r="18" fill="#1d1d24"/><path d="M-26 -126q26-12 52 0l8 70h-68z" fill="#d9a62e"/><path d="M-14 -58v58M14 -58v58" stroke="#1d1d24" stroke-width="12" stroke-linecap="round"/></g><path d="M-80 867 L-7 870 L67 874 L140 878 L213 879 L287 878 L360 872 L433 869 L507 868 L580 867 L653 870 L727 871 L800 876 L873 877 L947 877 L1020 874 L1093 867 L1167 865 L1240 866 L1313 870 L1387 874 L1460 875 L1533 879 L1607 875 L1680 874" fill="none" stroke="#1d1d24" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.15"/></g></svg></div>
 <header>
   <p class="photo-credit">Foto: Galaxie NGC 4414 · <a href="https://commons.wikimedia.org/wiki/File:NGC_4414_(NASA-med).jpg" target="_blank" rel="noopener">NASA / Hubble Heritage Team</a></p>
 
@@ -548,7 +500,7 @@ setInterval(next, 6000); $("astro").onclick = () => { next(); LW.sfx.jingle(); }
   L += `<g transform="translate(1075 790)"><g class="roam" style="animation-duration:19s;animation-delay:-6s"><g class="hop" style="animation-duration:.9s">${fluff("#c9b6f7")}</g></g></g>`;
   L += `<g transform="translate(430 815)"><g class="roam" style="animation-duration:23s;animation-delay:-11s"><g class="hop" style="animation-duration:1s">${fluff("#9fe0cf")}</g></g></g>`;
   L += `<g transform="translate(700 700)"><g class="bfly">${fly("#ffb3c1", "#ffd36e")}</g></g><g transform="translate(1180 640)"><g class="bfly" style="animation-delay:-8s;animation-duration:22s">${fly("#b9d7ff", "#c9b6f7")}</g></g>`;
-  $("life").innerHTML = L;
+  if ($("life")) $("life").innerHTML = L;
 }
 
 /* Planetenoberfläche: oben Himmel, beim Runterscrollen blendet die Oberfläche ein */
