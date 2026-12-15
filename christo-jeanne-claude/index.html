@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<link rel="stylesheet" href="/lib/fonts/jost.css">
+<title>Christo und Jeanne-Claude · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#0f5c8c;--acc2:#0a4469;--accSoft:#e5f1f8;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Jost,system-ui,sans-serif;--sans:Jost,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<p class="noPrint" style="text-align:center;margin:30px 0 0"><a href="/#gg24" style="color:var(--acc);font-weight:700">← Zurück zur Kunst-Galaxy</a></p>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "gg24-kunst-christo",
+  subject: "Kunst · GG24 · Abitur",
+  title: "Christo und Jeanne-Claude",
+  intro: "Verhüllen, um zu enthüllen: Trainiere Leben, Arbeitsweise, Projekte und Fachbegriffe zu Christo und Jeanne-Claude – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Übungsseite Christo und Jeanne-Claude",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundwissen sicher üben",       xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Projekte und Begriffe",         xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Abiturniveau – für Ehrgeizige", xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"leben", icon:"👫", title:"Leben & Arbeitsweise", sub:"Ein Künstlerpaar · selbst finanziert",
+      basis:[
+        {type:"choice", q:"Woher stammte Christo?", options:["Aus Bulgarien","Aus Frankreich","Aus den USA"], a:0, hint:"Er wurde in Gabrovo geboren.", explain:"Christo (Christo Javacheff) wurde 1935 in Gabrovo, Bulgarien, geboren."},
+        {type:"truefalse", q:"Christo und Jeanne-Claude wurden am selben Tag geboren.", a:true, hint:"Ein besonderer Zufall.", explain:"Richtig: Beide kamen am 13. Juni 1935 zur Welt – Christo in Bulgarien, Jeanne-Claude in Casablanca (Marokko)."},
+        {type:"choice", q:"Wo lernten sich die beiden kennen?", options:["In Paris","In Berlin","In Rom"], a:0, hint:"Hauptstadt Frankreichs.", explain:"Sie lernten sich 1958 in Paris kennen und lebten später in New York."},
+        {type:"choice", q:"Wie lange waren ihre großen Projekte meist zu sehen?", options:["Nur etwa zwei Wochen","Für immer","Genau ein Jahr"], a:0, hint:"Ihre Kunst ist vergänglich.", explain:"Die Projekte waren temporär – meist rund 14 bis 16 Tage."},
+        {type:"gap", q:"Ihr bekanntestes künstlerisches Verfahren ist das ___ von Gebäuden und Landschaften.", a:["Verhüllen","verhüllen","Einhüllen","Verpacken"], hint:"Mit Stoff und Seilen.", explain:"Verhüllen (Verpacken) von Objekten, Gebäuden und Landschaften."},
+        {type:"truefalse", q:"Christo und Jeanne-Claude ließen sich ihre Projekte von Sponsoren bezahlen.", a:false, hint:"Sie wollten unabhängig bleiben.", explain:"Falsch: Sie finanzierten alles selbst – vor allem durch den Verkauf von Christos Zeichnungen, Collagen und Modellen."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie finanzierten sie ihre Projekte?", options:["Durch den Verkauf von Christos Vorstudien (Zeichnungen, Collagen, Modelle)","Durch Eintrittsgelder","Durch staatliche Förderung"], a:0, hint:"Die Planungsarbeiten wurden verkauft.", explain:"Die Vorstudien wurden verkauft – Eintritt wurde nie verlangt."},
+        {type:"choice", q:"Wann starb Jeanne-Claude?", options:["2009","1995","2020"], a:0, hint:"Vor der Floating Piers.", explain:"Jeanne-Claude starb 2009 in New York, Christo 2020."},
+        {type:"truefalse", q:"Seit 1994 erscheinen die großen Projekte offiziell unter dem gemeinsamen Namen „Christo und Jeanne-Claude“.", a:true, hint:"Gemeinsame Autorschaft.", explain:"Richtig: Ab 1994 wurde die gemeinsame Autorschaft auch rückwirkend für die großen Außenprojekte betont."},
+        {type:"choice", q:"Warum verlangten sie für ihre Projekte keinen Eintritt?", options:["Kunst im öffentlichen Raum sollte für alle frei zugänglich sein","Weil es verboten war","Weil sie die Kunst verschenken mussten"], a:0, hint:"Freiheit war ihr wichtigstes Prinzip.", explain:"Ihre Kunst sollte frei sein – für die Betrachtenden und für die Künstler selbst."},
+        {type:"gap", q:"Was nach dem Abbau vom Material übrig blieb, wurde ___.", a:["recycelt","wiederverwertet","recyclet"], hint:"Nichts sollte zurückbleiben.", explain:"Die Materialien wurden recycelt; der Ort wurde wiederhergestellt."},
+        {type:"choice", q:"Was gehört NICHT zu den Prinzipien des Künstlerpaars?", options:["Dauerhafte Denkmäler bauen","Vergänglichkeit","Unabhängigkeit von Sponsoren"], a:0, hint:"Ihre Werke sollten verschwinden.", explain:"Sie wollten keine bleibenden Denkmäler – Vergänglichkeit war Teil der Idee."}
+      ],
+      profi:[
+        {type:"choice", q:"Christo unterschied zwei Phasen eines Projekts. Wie nannte er die Planungs- und Genehmigungsphase?", options:["„Software“-Phase","„Hardware“-Phase","„Firmware“-Phase"], a:0, hint:"Die Umsetzung vor Ort war die „Hardware“.", explain:"Software = Planung, Verhandlungen, Genehmigungen, Zeichnungen; Hardware = Bau und Ausstellung."},
+        {type:"truefalse", q:"Auch die jahrelangen Verhandlungen und öffentlichen Debatten gehören zum Werk.", a:true, hint:"Prozess als Kunst.", explain:"Richtig: Der Prozess – Genehmigungen, Diskussionen, Anhörungen – ist Teil des Kunstwerks."},
+        {type:"choice", q:"Welches frühe Werk sperrte 1962 eine Pariser Gasse ab?", options:["„Eiserner Vorhang“ – Mauer aus Ölfässern in der Rue Visconti","„Running Fence“","„The Gates“"], a:0, hint:"Ein Jahr nach dem Mauerbau in Berlin.", explain:"„Iron Curtain – Wall of Oil Barrels“ (1962) reagierte auf den Bau der Berliner Mauer."},
+        {type:"choice", q:"Welches Projekt wurde nach Christos Tod 2021 verwirklicht?", options:["Der verhüllte Arc de Triomphe in Paris","Der verhüllte Reichstag","Surrounded Islands"], a:0, hint:"Ein Pariser Triumphbogen.", explain:"„L'Arc de Triomphe, Wrapped“ wurde im Herbst 2021 nach seinen Plänen umgesetzt."},
+        {type:"gap", q:"Christo verpackte schon in den späten 1950er-Jahren kleine Alltagsgegenstände: Flaschen, Dosen, Kisten. Diese Werke heißen „Packages“ oder auf Französisch „___“.", a:["Empaquetages","Empaquetage","Empaquetagen"], hint:"französisch für „Verpackungen“.", explain:"Empaquetages – die frühen verpackten Objekte."},
+        {type:"truefalse", q:"Christo und Jeanne-Claude bezeichneten ihre Werke ausdrücklich als politische Botschaften.", a:false, hint:"Sie betonten vor allem Freude und Schönheit.", explain:"Falsch: Sie verneinten eine feste Botschaft; Deutungen (z. B. politische beim Reichstag) entstehen durch Ort und Kontext."}
+      ]},
+    { id:"projekte", icon:"🗺️", title:"Die großen Projekte", sub:"Von Sydney bis zum Lago d'Iseo",
+      basis:[
+        {type:"choice", q:"Was war bei „The Gates“ (2005) im New Yorker Central Park zu sehen?", options:["Tausende Tore mit safrangelben Stoffbahnen","Ein verhülltes Hochhaus","Schwimmende Stege"], a:0, hint:"Gates = Tore.", explain:"7.503 Tore mit safranfarbenen Stoffbahnen säumten die Wege im Central Park."},
+        {type:"choice", q:"Wo wurde 1995 ein Parlamentsgebäude verhüllt?", options:["In Berlin (Reichstag)","In London","In Paris"], a:0, hint:"Heute sitzt dort der Bundestag.", explain:"Wrapped Reichstag, Berlin 1995."},
+        {type:"choice", q:"Was waren „The Floating Piers“ (2016)?", options:["Begehbare schwimmende Stege auf dem Iseosee in Italien","Verhüllte Boote","Ein Vorhang in einem Tal"], a:0, hint:"Man konnte über das Wasser laufen.", explain:"Gelbe, schwimmende Stege auf dem Lago d'Iseo – begehbar für alle."},
+        {type:"truefalse", q:"Bei „Surrounded Islands“ (1983) wurden Inseln vor Miami mit rosafarbenem Stoff umgeben.", a:true, hint:"Pink im Meer.", explain:"Richtig: Elf Inseln in der Biscayne Bay wurden mit pinkem Gewebe umgeben."},
+        {type:"choice", q:"Welche Brücke in Paris wurde 1985 verhüllt?", options:["Pont Neuf","Golden Gate Bridge","Tower Bridge"], a:0, hint:"Die älteste Brücke von Paris.", explain:"„The Pont Neuf Wrapped“, Paris 1985."},
+        {type:"gap", q:"Bei „Valley Curtain“ (1972) hing ein riesiger orangefarbener ___ quer durch ein Tal in Colorado.", a:["Vorhang","Vorhang aus Stoff"], hint:"Curtain = …", explain:"Valley Curtain = Talvorhang, Rifle, Colorado."}
+      ],
+      standard:[
+        {type:"sort", q:"Bringe die Projekte in die zeitliche Reihenfolge (alt → neu).", items:["Wrapped Coast (Sydney)","Running Fence (Kalifornien)","The Pont Neuf Wrapped (Paris)","Wrapped Reichstag (Berlin)","The Gates (New York)","The Floating Piers (Italien)"], hint:"1969 · 1976 · 1985 · 1995 · 2005 · 2016", explain:"1969 → 1976 → 1985 → 1995 → 2005 → 2016."},
+        {type:"choice", q:"„Running Fence“ (1976) war …", options:["ein fast 40 km langer weißer Stoffzaun durch Kalifornien bis ins Meer","ein verhülltes Gebäude","ein Vorhang über einem See"], a:0, hint:"Fence = Zaun.", explain:"Ein rund 39 km langer Stoffzaun durch zwei kalifornische Countys bis zum Pazifik."},
+        {type:"choice", q:"Was wurde 1969 bei „Wrapped Coast“ verhüllt?", options:["Ein Küstenabschnitt bei Sydney","Ein Museum in Bern","Ein Leuchtturm"], a:0, hint:"Coast = Küste.", explain:"Little Bay, Sydney – rund 2,5 km Küste."},
+        {type:"truefalse", q:"„The Umbrellas“ (1991) stellte gleichzeitig blaue Schirme in Japan und gelbe Schirme in Kalifornien auf.", a:true, hint:"Zwei Länder, zwei Farben.", explain:"Richtig: 1.340 blaue Schirme in Japan, 1.760 gelbe in Kalifornien."},
+        {type:"choice", q:"Welches Gebäude war das erste, das die beiden vollständig verhüllten?", options:["Die Kunsthalle Bern (1968)","Der Reichstag","Der Arc de Triomphe"], a:0, hint:"Ein Museum in der Schweiz.", explain:"Die Kunsthalle Bern wurde 1968 verhüllt."},
+        {type:"gap", q:"„The Mastaba“ (London 2018) war eine schwimmende Skulptur aus gestapelten ___.", a:["Ölfässern","Fässern","Fässer","Ölfässer"], hint:"Wie schon 1962 in Paris.", explain:"7.506 Fässer auf dem Serpentine-See im Hyde Park."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie viele Menschen besuchten „The Floating Piers“ etwa?", options:["Rund 1,2 Millionen in 16 Tagen","Rund 10.000","Rund 50 Millionen"], a:0, hint:"Weniger als beim Reichstag.", explain:"Etwa 1,2 Millionen Besucher:innen in 16 Tagen (2016)."},
+        {type:"truefalse", q:"Bis zur Verwirklichung von „The Gates“ vergingen rund 26 Jahre.", a:true, hint:"Erste Idee 1979.", explain:"Richtig: Projekt 1979 begonnen, verwirklicht 2005."},
+        {type:"choice", q:"Was zeigt der lange Weg vieler Projekte (z. B. 24 Jahre beim Reichstag)?", options:["Ausdauer und Verhandlung gehören zur Kunst","Die Künstler waren zu langsam","Die Projekte waren nie wichtig"], a:0, hint:"Software-Phase!", explain:"Die lange Planungs- und Genehmigungsphase ist Teil des künstlerischen Prozesses."},
+        {type:"choice", q:"Welches Material verwendeten die beiden häufig für Verhüllungen?", options:["Polypropylen-Gewebe und Seile","Beton und Stahl","Ölfarbe auf Leinwand"], a:0, hint:"Ein Kunststoffgewebe.", explain:"Meist synthetisches Gewebe (Polypropylen/Nylon), gesichert mit Seilen."},
+        {type:"gap", q:"Der verhüllte Arc de Triomphe (2021) war mit silberblauem Stoff und ___ Seil verhüllt.", a:["rotem","rotes","roten","rot"], hint:"Eine Signalfarbe.", explain:"Silberblaues, recycelbares Gewebe und rotes Seil."},
+        {type:"truefalse", q:"Nicht alle geplanten Projekte wurden verwirklicht.", a:true, hint:"Zum Beispiel „Over the River“.", explain:"Richtig: Einige Projekte scheiterten an Genehmigungen oder wurden aufgegeben."}
+      ]},
+    { id:"reichstag", icon:"🏛️", title:"Wrapped Reichstag", sub:"Berlin 1995 · 24 Jahre Weg",
+      basis:[
+        {type:"choice", q:"Wann war der verhüllte Reichstag zu sehen?", options:["Juni/Juli 1995","Oktober 1989","Mai 2005"], a:0, hint:"Sommer, fünf Jahre nach der Wiedervereinigung.", explain:"Vom 24. Juni bis 7. Juli 1995."},
+        {type:"choice", q:"Wie viele Menschen kamen ungefähr?", options:["Über 5 Millionen","Etwa 50.000","Etwa 500"], a:0, hint:"Ein Millionenpublikum.", explain:"Mehr als 5 Millionen Besucher:innen in zwei Wochen."},
+        {type:"truefalse", q:"Der Stoff schimmerte silbrig und veränderte seine Wirkung je nach Licht.", a:true, hint:"Aluminiumbedampft.", explain:"Richtig: Der aluminiumbedampfte Stoff spiegelte Himmel und Tageslicht."},
+        {type:"gap", q:"Die Idee zum verhüllten Reichstag entstand im Jahr ___.", a:["1971"], hint:"24 Jahre vor 1995.", explain:"1971 – also 24 Jahre bis zur Umsetzung."},
+        {type:"choice", q:"Wer musste der Verhüllung zustimmen?", options:["Der Deutsche Bundestag","Die UNO","Niemand"], a:0, hint:"Das Parlament.", explain:"1994 stimmte der Bundestag nach einer Debatte zu."},
+        {type:"choice", q:"Was passierte nach der Verhüllung mit dem Gebäude?", options:["Es wurde zum Sitz des Bundestags umgebaut (mit Glaskuppel)","Es wurde abgerissen","Es blieb verhüllt"], a:0, hint:"Heute hat es eine begehbare Kuppel.", explain:"Ab 1995 Umbau nach Plänen von Norman Foster; seit 1999 Sitz des Bundestags."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie viel Stoff wurde ungefähr verwendet?", options:["Rund 100.000 m²","Rund 1.000 m²","Rund 10 km²"], a:0, hint:"Etwa 14 Fußballfelder.", explain:"Rund 100.000 m² aluminiumbedampftes Gewebe."},
+        {type:"choice", q:"Welche Farbe hatte das Seil?", options:["Blau","Rot","Gelb"], a:0, hint:"Rot war es beim Arc de Triomphe.", explain:"Rund 15.600 m blaues Polypropylenseil."},
+        {type:"truefalse", q:"Die Kosten von rund 15 Millionen Dollar trug das Künstlerpaar selbst.", a:true, hint:"Keine Sponsoren.", explain:"Richtig – finanziert über den Verkauf von Christos Vorstudien."},
+        {type:"choice", q:"Wodurch wurden Christo und Jeanne-Claude 1971 auf den Reichstag aufmerksam?", options:["Durch eine Postkarte","Durch einen Fernsehbericht","Durch einen Wettbewerb"], a:0, hint:"Ein kleines Bild.", explain:"Eine Postkarte des Reichstags brachte sie auf die Idee."},
+        {type:"gap", q:"Der Bundestag stimmte der Verhüllung im Jahr ___ zu.", a:["1994"], hint:"Ein Jahr vor der Umsetzung.", explain:"Die Abstimmung fand im Februar 1994 statt."},
+        {type:"choice", q:"Welche Rolle spielte der Fall der Mauer für das Projekt?", options:["Das Projekt bekam einen neuen Sinn: Neuanfang im wiedervereinigten Deutschland","Gar keine","Er verhinderte das Projekt"], a:0, hint:"Vorher stand der Reichstag an der Grenze zwischen Ost und West.", explain:"Nach 1989/90 wurde die Verhüllung auch als Symbol für einen Neuanfang gedeutet."}
+      ],
+      profi:[
+        {type:"choice", q:"Welche Deutung verbindet „Verhüllen“ und „Enthüllen“?", options:["Durch das Verdecken der Details wird die Grundform neu sichtbar","Verhüllen soll etwas für immer verstecken","Verhüllen ist nur Schutz vor Regen"], a:0, hint:"Weniger sehen – mehr wahrnehmen.", explain:"Verhüllung reduziert auf Form, Proportion und Licht – das Bekannte wird neu gesehen."},
+        {type:"truefalse", q:"Nach der Verhüllung wurde der Stoff nicht als Andenken verkauft.", a:true, hint:"Kein Geschäft mit dem Werk.", explain:"Richtig: Stoffproben wurden verschenkt, das Material recycelt."},
+        {type:"choice", q:"Warum wird der Reichstag als „geschichtsträchtiger“ Ort bezeichnet?", options:["Kaiserreich, Weimarer Republik, Reichstagsbrand 1933, Kriegsende 1945, Teilung – das Gebäude trägt viel Geschichte","Weil er besonders alt ist","Weil er ein Museum ist"], a:0, hint:"Denk an deutsche Geschichte von 1894 bis 1990.", explain:"Der Ort ist politisch stark aufgeladen – das prägt die Wahrnehmung der Verhüllung."},
+        {type:"choice", q:"Welcher Kritikpunkt wurde in der Bundestagsdebatte unter anderem genannt?", options:["Die Würde des Parlamentsgebäudes könnte verletzt werden","Der Stoff sei zu billig","Das Projekt dauere zu kurz"], a:0, hint:"Gegner fürchteten um das Ansehen des Gebäudes.", explain:"Gegner sahen die Würde des Hauses gefährdet; Befürworter sahen ein Zeichen der Offenheit."},
+        {type:"gap", q:"Die Verhüllung dauerte ___ Tage.", a:["14","vierzehn"], hint:"Zwei Wochen.", explain:"14 Tage: 24. Juni bis 7. Juli 1995."},
+        {type:"truefalse", q:"Die Stimmung rund um den Reichstag war friedlich und festlich – ein Ort der Begegnung.", a:true, hint:"Picknick auf der Wiese.", explain:"Richtig: Die Wiese vor dem Reichstag wurde zu einem öffentlichen Treffpunkt – Teil der Wirkung."}
+      ]},
+    { id:"begriffe", icon:"📝", title:"Fachbegriffe & Deutung", sub:"Land Art · Verfremdung · Partizipation",
+      basis:[
+        {type:"choice", q:"Kunst, die in der Landschaft und mit der Landschaft arbeitet, heißt …", options:["Land Art","Pop Art","Op Art"], a:0, hint:"Land = Landschaft.", explain:"Land Art – Christo und Jeanne-Claude werden oft damit verbunden."},
+        {type:"choice", q:"Was bedeutet „temporär“?", options:["zeitlich begrenzt","dauerhaft","unsichtbar"], a:0, hint:"tempus = Zeit.", explain:"Temporäre Kunst ist nur eine begrenzte Zeit zu sehen."},
+        {type:"truefalse", q:"Kunst im öffentlichen Raum ist für alle frei zugänglich.", a:true, hint:"Kein Museum, keine Kasse.", explain:"Richtig – Straßen, Parks, Plätze."},
+        {type:"choice", q:"Ein bekannter Gegenstand wird so verändert, dass man ihn neu sieht. Das nennt man …", options:["Verfremdung","Kopie","Reproduktion"], a:0, hint:"Er wird uns „fremd“.", explain:"Verfremdung lässt Vertrautes ungewohnt wirken."},
+        {type:"gap", q:"Weil die Werke nach kurzer Zeit wieder abgebaut werden, kennen viele Menschen sie nur durch Fotos. Fotos, Filme und Zeichnungen sind deshalb wichtige ___.", a:["Dokumentation","Dokumente","Dokumentationen"], hint:"Sie dokumentieren.", explain:"Die Dokumentation (v. a. Fotos von Wolfgang Volz) bewahrt die Projekte."},
+        {type:"choice", q:"Wie heißt die Kunstform, die einen ganzen Raum oder Ort gestaltet und Betrachtende umgibt?", options:["Environment / Installation","Miniatur","Radierung"], a:0, hint:"environment = Umgebung.", explain:"Environment: Die Kunst umgibt die Betrachtenden."}
+      ],
+      standard:[
+        {type:"choice", q:"Was meint „Partizipation“ bei Christo und Jeanne-Claude?", options:["Besucher:innen erleben das Werk aktiv, gehen hindurch, diskutieren mit","Besucher:innen bezahlen das Werk","Nur Fachleute dürfen das Werk sehen"], a:0, hint:"Teilhabe.", explain:"Das Publikum begeht, berührt und diskutiert – es wird Teil des Ereignisses."},
+        {type:"truefalse", q:"Die Vorstudien (Zeichnungen, Collagen) sind eigenständige Kunstwerke.", a:true, hint:"Sie wurden verkauft.", explain:"Richtig: Sie sind Planungen UND Kunstwerke mit eigenem Marktwert."},
+        {type:"choice", q:"Welche Wirkung hat das Verhüllen eines bekannten Gebäudes?", options:["Details verschwinden, Form, Volumen und Licht treten hervor","Das Gebäude wird bunter","Das Gebäude wird kleiner"], a:0, hint:"Reduktion.", explain:"Die Verhüllung reduziert und lenkt den Blick auf die Gesamtform."},
+        {type:"gap", q:"Weil die Projekte nur kurz existieren, spricht man von der ___ der Werke.", a:["Vergänglichkeit","Flüchtigkeit","Temporalität"], hint:"Sie vergehen.", explain:"Vergänglichkeit macht die Werke kostbar und einmalig."},
+        {type:"choice", q:"Was versteht man unter einem „Prozesskunstwerk“?", options:["Ein Werk, bei dem Entstehung und Ablauf Teil der Kunst sind","Ein Gerichtsverfahren über Kunst","Ein besonders schnelles Werk"], a:0, hint:"Prozess = Ablauf.", explain:"Planung, Genehmigung, Bau und Abbau gehören zum Werk."},
+        {type:"choice", q:"Wodurch unterscheiden sich die Projekte von klassischer Skulptur im Museum?", options:["Groß, temporär, im öffentlichen Raum, ohne Eintritt","Klein, dauerhaft, im Museum","Aus Bronze und Marmor"], a:0, hint:"Denk an alle Prinzipien.", explain:"Maßstab, Ort, Zeit und Zugänglichkeit unterscheiden sich grundlegend."}
+      ],
+      profi:[
+        {type:"choice", q:"Ein Werk, das für einen ganz bestimmten Ort geschaffen wird, nennt man …", options:["ortsspezifisch (site-specific)","mobil","seriell"], a:0, hint:"site = Ort.", explain:"Ortsspezifische Kunst ist ohne ihren Ort nicht denkbar."},
+        {type:"truefalse", q:"Bei Christo und Jeanne-Claude ist die Fotografie nur Dokumentation – über die Wahrnehmung des Werks sagt sie nichts aus.", a:false, hint:"Wie kennen die meisten das Werk heute?", explain:"Falsch: Für viele ist das Foto die einzige Begegnung mit dem Werk – Bildausschnitt und Licht prägen die Wahrnehmung."},
+        {type:"choice", q:"Welche Frage ist für eine kontextbezogene Deutung des Reichstags-Projekts zentral?", options:["Welche Bedeutung hat der Ort in der deutschen Geschichte?","Wie schwer ist der Stoff?","Wie heißt der Fotograf?"], a:0, hint:"Kontext = Umfeld.", explain:"Ort und Zeitpunkt (1995, nach der Wiedervereinigung) prägen die Deutung."},
+        {type:"choice", q:"Was trifft auf die Wahrnehmung des Publikums am ehesten zu?", options:["Das Vertraute wird fremd und dadurch neu bewusst","Man erkennt das Gebäude nicht mehr wieder und verliert das Interesse","Die Wahrnehmung bleibt unverändert"], a:0, hint:"Sehen lernen.", explain:"Verfremdung schärft die Wahrnehmung des Bekannten."},
+        {type:"gap", q:"Christo und Jeanne-Claude betonten, ihre Werke hätten keinen anderen Zweck als Freude und ___.", a:["Schönheit","Schoenheit","Ästhetik"], hint:"Eine ästhetische Kategorie.", explain:"Sie sprachen von Freude und Schönheit – ohne vorgegebene Botschaft."},
+        {type:"sort", q:"Ordne die Phasen eines typischen Projekts.", items:["Idee und erste Zeichnungen","Verhandlungen und Genehmigungen","Bau und Installation","Ausstellungszeit (ca. 2 Wochen)","Abbau und Recycling"], hint:"Software → Hardware → Ende.", explain:"Idee → Genehmigung → Installation → Ausstellung → Abbau."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Das Künstlerpaar", rows:[["Christo","geb. 13.6.1935 Gabrovo (Bulgarien) · gest. 2020 New York"],["Jeanne-Claude","geb. 13.6.1935 Casablanca (Marokko) · gest. 2009 New York"],["Zusammenarbeit","seit 1958 (Paris) · ab 1994 offiziell „Christo und Jeanne-Claude“"],["Prinzipien","temporär · selbst finanziert · kein Eintritt · öffentlich · Material recycelt"],["Finanzierung","Verkauf von Christos Zeichnungen, Collagen, Modellen"]]},
+    {title:"Wichtige Projekte", rows:[["1962","Iron Curtain – Mauer aus Ölfässern, Paris"],["1968","Wrapped Kunsthalle Bern"],["1969","Wrapped Coast, Sydney"],["1972","Valley Curtain, Colorado"],["1976","Running Fence, Kalifornien"],["1983","Surrounded Islands, Miami"],["1985","The Pont Neuf Wrapped, Paris"],["1991","The Umbrellas, Japan und USA"],["1995","Wrapped Reichstag, Berlin"],["2005","The Gates, Central Park New York"],["2016","The Floating Piers, Iseosee"],["2018","The London Mastaba"],["2021","L'Arc de Triomphe, Wrapped, Paris"]]},
+    {title:"Wrapped Reichstag", rows:[["Zeitraum","24. Juni – 7. Juli 1995 (14 Tage)"],["Weg","Idee 1971 · Bundestag stimmt 1994 zu · 24 Jahre"],["Material","ca. 100.000 m² aluminiumbedampftes Gewebe · ca. 15.600 m blaues Seil"],["Publikum","über 5 Millionen Besucher:innen"],["Kosten","ca. 15 Mio. Dollar, selbst getragen"]]},
+    {title:"Fachbegriffe", rows:[["Land Art","Kunst in und mit der Landschaft"],["Verhüllung","Verdecken, um Form neu sichtbar zu machen (Verhüllen = Enthüllen)"],["Verfremdung","Vertrautes wird ungewohnt"],["Temporär / Vergänglichkeit","zeitlich begrenzt"],["Ortsspezifisch","für einen bestimmten Ort geschaffen"],["Partizipation","Publikum erlebt und begeht das Werk"],["Software / Hardware","Planungsphase / Umsetzungsphase"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Denk an die Prinzipien des Paars.","Kein Problem – auch Christo brauchte 24 Jahre.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Gut enthüllt! 🎁","Genau so! ✅","Abi-reif! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Spaziergänger:in","Stoffkenner:in","Projektplaner:in","Verhüllungsprofi","Kunstkenner:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#0f5c8c","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+<script src="/warp-in.js?v=5"></script>
+</body>
+</html>

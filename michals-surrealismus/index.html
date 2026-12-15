@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<link rel="stylesheet" href="/lib/fonts/jost.css">
+<title>Duane Michals & Surrealismus · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#6b2fbf;--acc2:#521f99;--accSoft:#f0e9fb;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Jost,system-ui,sans-serif;--sans:Jost,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<p class="noPrint" style="text-align:center;margin:30px 0 0"><a href="/#gg24" style="color:var(--acc);font-weight:700">← Zurück zur Kunst-Galaxy</a></p>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "gg24-kunst-michals-surrealismus",
+  subject: "Kunst · GG24 · Abitur",
+  title: "Duane Michals & Surrealismus",
+  intro: "Das Unsichtbare fotografieren: Trainiere die Grundlagen des Surrealismus, seine Künstler:innen und Verfahren und die Bildsequenzen von Duane Michals – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Übungsseite Duane Michals & Surrealismus",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundwissen sicher üben",       xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Werke und Verfahren",           xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Abiturniveau – für Ehrgeizige", xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"surrealismus", icon:"🌙", title:"Surrealismus – Grundlagen", sub:"Traum · Unbewusstes · Breton",
+      basis:[
+        {type:"choice", q:"Wer veröffentlichte 1924 das (erste) „Manifest des Surrealismus“?", options:["André Breton","Pablo Picasso","Claude Monet"], a:0, hint:"Ein französischer Dichter.", explain:"André Breton, Paris 1924."},
+        {type:"choice", q:"Was bedeutet „Surrealismus“ wörtlich ungefähr?", options:["Über-Wirklichkeit","Unter-Wasser-Kunst","Neue Sachlichkeit"], a:0, hint:"sur = über, réalisme = Wirklichkeit.", explain:"Sur-Realismus: eine höhere Wirklichkeit jenseits des Alltäglichen."},
+        {type:"truefalse", q:"Die Surrealisten interessierten sich besonders für Träume und das Unbewusste.", a:true, hint:"Freud lässt grüßen.", explain:"Richtig – angeregt von Sigmund Freuds Psychoanalyse."},
+        {type:"choice", q:"Welcher Psychoanalytiker beeinflusste die Surrealisten stark?", options:["Sigmund Freud","Albert Einstein","Charles Darwin"], a:0, hint:"Die Traumdeutung.", explain:"Sigmund Freud: „Die Traumdeutung“ (erschienen 1899/1900)."},
+        {type:"gap", q:"Der Surrealismus entstand in den 1920er-Jahren vor allem in der Stadt ___.", a:["Paris"], hint:"Hauptstadt Frankreichs.", explain:"Paris war das Zentrum der Bewegung."},
+        {type:"choice", q:"Welche Kunstbewegung gilt als wichtiger Vorläufer des Surrealismus?", options:["Dada","Impressionismus","Barock"], a:0, hint:"Ein unsinnig klingender Name.", explain:"Dada (ab 1916) – viele Surrealisten kamen aus dem Dadaismus."}
+      ],
+      standard:[
+        {type:"choice", q:"Was ist die „écriture automatique“?", options:["Schreiben oder Zeichnen ohne Kontrolle des Verstandes","Schreiben mit der Schreibmaschine","Schönschrift"], a:0, hint:"Automatisch – ohne nachzudenken.", explain:"Das Unbewusste soll ungefiltert zum Ausdruck kommen."},
+        {type:"truefalse", q:"Ein typisches surrealistisches Mittel ist die Kombination von Dingen, die eigentlich nicht zusammenpassen.", a:true, hint:"Denk an eine Nähmaschine auf einem Seziertisch.", explain:"Richtig: Die Surrealisten liebten Lautréamonts Bild der „zufälligen Begegnung einer Nähmaschine und eines Regenschirms auf einem Seziertisch“."},
+        {type:"choice", q:"Wie heißt das surrealistische Gemeinschaftsspiel, bei dem mehrere Personen nacheinander zeichnen, ohne das Vorherige zu sehen?", options:["Cadavre exquis","Frottage","Collage"], a:0, hint:"Französisch: „köstlicher Leichnam“.", explain:"Cadavre exquis – Zufall und Gemeinschaft statt Kontrolle."},
+        {type:"choice", q:"Was ist eine Metamorphose im Bild?", options:["Eine Verwandlung: Ein Ding geht in ein anderes über","Eine Spiegelung","Eine perspektivische Verkürzung"], a:0, hint:"Raupe → Schmetterling.", explain:"Metamorphose = Verwandlung, typisch etwa bei Dalí."},
+        {type:"gap", q:"Gegenstände werden aus ihrem gewohnten Zusammenhang gelöst und wirken dadurch fremd. Das nennt man ___.", a:["Verfremdung","verfremdung"], hint:"fremd machen.", explain:"Verfremdung ist ein zentrales surrealistisches Verfahren."},
+        {type:"truefalse", q:"Surrealistische Malerei ist oft sehr realistisch und detailgenau gemalt – nur der Inhalt ist unmöglich.", a:true, hint:"Denk an Dalí und Magritte.", explain:"Richtig: Die altmeisterliche Malweise macht das Unmögliche glaubwürdig."}
+      ],
+      profi:[
+        {type:"choice", q:"Was wollte der Surrealismus nach Breton erreichen?", options:["Traum und Wirklichkeit zu einer „Surrealität“ verbinden","Die Natur genau abbilden","Kunst ausschließlich für die Kirche schaffen"], a:0, hint:"Über-Wirklichkeit.", explain:"Breton sprach von der Auflösung des Gegensatzes von Traum und Wirklichkeit."},
+        {type:"choice", q:"Welche zwei Richtungen unterscheidet man oft im Surrealismus?", options:["Veristischer (illusionistischer) und automatistischer (abstrakter) Surrealismus","Früh- und Spätbarock","Analytischer und synthetischer Kubismus"], a:0, hint:"Dalí/Magritte vs. Miró/Masson.", explain:"Veristisch: detailgenau-unmöglich (Dalí, Magritte). Automatistisch: spontan, abstrakter (Miró, Masson)."},
+        {type:"truefalse", q:"Auch die Fotografie war ein wichtiges Medium der Surrealisten.", a:true, hint:"Man Ray, Dora Maar, Lee Miller …", explain:"Richtig: Fotografie bot neue Möglichkeiten, die Wirklichkeit zu verfremden."},
+        {type:"choice", q:"Welche Haltung prägte viele Surrealisten auch politisch?", options:["Kritik an bürgerlichen Konventionen und Vernunftglauben","Begeisterung für Monarchie","Völlige politische Gleichgültigkeit"], a:0, hint:"Nach dem Ersten Weltkrieg.", explain:"Sie lehnten die bürgerliche Ordnung ab, die zum Weltkrieg geführt hatte."},
+        {type:"gap", q:"Das Unbewusste zeigt sich nach Freud vor allem im ___.", a:["Traum","Träumen","Schlaf"], hint:"Nachts …", explain:"Der Traum gilt bei Freud als „Königsweg“ zum Unbewussten."},
+        {type:"sort", q:"Ordne zeitlich (alt → neu).", items:["Freud: Die Traumdeutung","Dada in Zürich","Bretons Manifest des Surrealismus","Magritte: Der Verrat der Bilder"], hint:"1899/1900 · 1916 · 1924 · 1929", explain:"1899/1900 → 1916 → 1924 → 1929."}
+      ]},
+    { id:"kuenstler", icon:"🎩", title:"Künstler:innen & Verfahren", sub:"Dalí · Magritte · Ernst · Oppenheim · Man Ray",
+      basis:[
+        {type:"choice", q:"Wer malte die zerfließenden Uhren in „Die Beständigkeit der Erinnerung“ (1931)?", options:["Salvador Dalí","René Magritte","Max Ernst"], a:0, hint:"Spanier mit gezwirbeltem Schnurrbart.", explain:"Salvador Dalí, 1931."},
+        {type:"choice", q:"Wer malte eine Pfeife mit dem Satz „Ceci n'est pas une pipe“ (Dies ist keine Pfeife)?", options:["René Magritte","Salvador Dalí","Joan Miró"], a:0, hint:"Belgier mit Melone.", explain:"René Magritte: „Der Verrat der Bilder“ (1929)."},
+        {type:"truefalse", q:"Meret Oppenheim überzog eine Tasse mit Untertasse und Löffel mit Pelz.", a:true, hint:"„Frühstück im Pelz“.", explain:"Richtig: „Objet“ (Frühstück im Pelz), 1936."},
+        {type:"choice", q:"Welches Verfahren erfand Max Ernst 1925, bei dem man Strukturen mit Bleistift durchreibt?", options:["Frottage","Grisaille","Aquarell"], a:0, hint:"frotter = reiben.", explain:"Frottage: Holzmaserungen u. a. werden durchgerieben."},
+        {type:"gap", q:"Der Fotograf Man Ray legte Gegenstände direkt auf Fotopapier und belichtete sie – ohne Kamera. Diese Bilder nannte er „___“.", a:["Rayografien","Rayographien","Rayografie","Rayographie","Rayographs","Rayogramme"], hint:"Sein eigener Name steckt darin.", explain:"Rayografien (Fotogramme) – Bilder ohne Kamera."},
+        {type:"choice", q:"Was zeigt Magrittes Pfeifenbild?", options:["Ein Bild ist nicht der Gegenstand selbst","Pfeiferauchen ist gefährlich","Wie man eine Pfeife baut"], a:0, hint:"Kann man die gemalte Pfeife stopfen?", explain:"Bild und Wirklichkeit sind nicht dasselbe – ein Thema, das später auch Kosuth und Michals beschäftigt."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie nannte Dalí seine Methode, Wahnbilder bewusst für die Kunst zu nutzen?", options:["paranoisch-kritische Methode","écriture automatique","Pointillismus"], a:0, hint:"Paranoia + Kritik.", explain:"Die paranoisch-kritische Methode erzeugt z. B. Doppelbilder."},
+        {type:"choice", q:"Was ist ein „Doppelbild“ (Vexierbild)?", options:["Eine Form, die man auf zwei Arten lesen kann","Zwei gleiche Bilder nebeneinander","Ein Bild auf Vorder- und Rückseite"], a:0, hint:"Kippbild.", explain:"Eine Form zeigt je nach Blick zwei verschiedene Motive."},
+        {type:"truefalse", q:"Bei der Décalcomanie (Abklatsch) drückt man Farbe zwischen zwei Flächen und zieht sie wieder ab.", a:true, hint:"Zufallsstrukturen.", explain:"Richtig – genutzt u. a. von Oscar Domínguez und Max Ernst."},
+        {type:"choice", q:"Was ist Solarisation in der Fotografie?", options:["Teilweise Umkehr der Tonwerte durch Belichtung während der Entwicklung","Fotografieren in der Sonne","Ein Farbfilter"], a:0, hint:"Man Ray und Lee Miller.", explain:"Solarisation erzeugt helle Konturlinien und unwirkliche Tonwerte."},
+        {type:"gap", q:"Magrittes Bilder sind sehr nüchtern und klar gemalt; die Irritation entsteht durch die ___ der Gegenstände.", a:["Kombination","Zusammenstellung","Verfremdung","Anordnung"], hint:"Was wird zusammengebracht?", explain:"Alltägliche Dinge werden in unmöglicher Kombination oder Größe gezeigt."},
+        {type:"choice", q:"Welcher Maler ist eher dem „automatistischen“ Surrealismus zuzuordnen?", options:["Joan Miró","René Magritte","Salvador Dalí"], a:0, hint:"Freie, spielerische Zeichen.", explain:"Miró arbeitete mit freien, biomorphen Formen."}
+      ],
+      profi:[
+        {type:"choice", q:"Was bedeutet der Titel „Der Verrat der Bilder“?", options:["Bilder täuschen uns – sie sind nur Darstellungen","Bilder werden gestohlen","Bilder verraten Geheimnisse"], a:0, hint:"Die Pfeife „lügt“.", explain:"Magritte thematisiert das Verhältnis von Bild, Wort und Ding."},
+        {type:"truefalse", q:"Magritte malte oft Szenen, in denen Tag und Nacht gleichzeitig zu sehen sind („Das Reich der Lichter“).", a:true, hint:"Heller Himmel, dunkle Straße.", explain:"Richtig – ein Paradox, typisch für Magritte."},
+        {type:"choice", q:"Was ist der Unterschied zwischen Frottage und Grattage?", options:["Frottage: durchreiben auf Papier · Grattage: Farbe auf Leinwand abkratzen","Beides ist dasselbe","Frottage ist Fotografie, Grattage Druckgrafik"], a:0, hint:"frotter = reiben, gratter = kratzen.", explain:"Max Ernst übertrug die Frottage mit der Grattage auf die Malerei."},
+        {type:"choice", q:"Warum eignet sich die Fotografie besonders für surrealistische Irritation?", options:["Man hält Fotos für „wahr“ – umso stärker wirkt das Unmögliche","Fotos sind immer bunt","Fotos sind immer abstrakt"], a:0, hint:"Der Glaube an die Wahrheit des Fotos.", explain:"Gerade die scheinbare Beweiskraft der Fotografie macht die Verfremdung wirksam."},
+        {type:"gap", q:"Ein gefundener Alltagsgegenstand, den Surrealisten wegen seiner rätselhaften Wirkung ausstellten, heißt „objet ___“.", a:["trouvé","trouve"], hint:"französisch: gefunden.", explain:"Objet trouvé – verwandt mit Duchamps Readymade."},
+        {type:"truefalse", q:"Bei Dalí und Magritte steht die perfekte, illusionistische Malweise im Gegensatz zum unmöglichen Inhalt.", a:true, hint:"Täuschend echt – und doch unmöglich.", explain:"Richtig: Genau dieser Widerspruch erzeugt die surreale Wirkung."}
+      ]},
+    { id:"michals", icon:"📷", title:"Duane Michals", sub:"Sequenzen · Handschrift · Magritte",
+      basis:[
+        {type:"choice", q:"Duane Michals war …", options:["ein amerikanischer Fotograf","ein französischer Maler","ein deutscher Bildhauer"], a:0, hint:"Geboren in Pennsylvania.", explain:"Amerikanischer Fotograf, geboren 1932 in McKeesport (Pennsylvania)."},
+        {type:"choice", q:"Wofür ist Duane Michals vor allem bekannt?", options:["Für Fotosequenzen, die Geschichten erzählen","Für Landschaftsfotos in Farbe","Für Sportfotografie"], a:0, hint:"Mehrere Bilder hintereinander.", explain:"Seit 1966 erzählt er in Bildfolgen (Sequenzen)."},
+        {type:"truefalse", q:"Michals schrieb oft mit der Hand Texte direkt auf oder unter seine Fotos.", a:true, hint:"Seine Schrift ist Teil des Werks.", explain:"Richtig: Text sagt, was das Foto nicht zeigen kann."},
+        {type:"choice", q:"Welchen surrealistischen Maler besuchte und fotografierte Michals 1965 in Brüssel?", options:["René Magritte","Salvador Dalí","Max Ernst"], a:0, hint:"Der Maler mit der Melone.", explain:"Michals bewunderte Magritte und fotografierte ihn 1965; 1981 erschien „A Visit with Magritte“."},
+        {type:"gap", q:"Michals' Fotos sind meist in ___ und im kleinen Format.", a:["schwarz-weiß","schwarzweiß","Schwarz-Weiß","schwarz weiß"], hint:"Keine Farbe.", explain:"Kleine Schwarz-Weiß-Abzüge (Silbergelatine)."},
+        {type:"choice", q:"Wann starb Duane Michals?", options:["2026","1995","Er lebt noch"], a:0, hint:"In diesem Jahr.", explain:"Duane Michals starb am 9. Juni 2026 in New York, im Alter von 94 Jahren."}
+      ],
+      standard:[
+        {type:"choice", q:"Was wollte Michals mit seiner Fotografie zeigen?", options:["Das Unsichtbare: Gefühle, Träume, Tod, Erinnerung","Nur die äußere Wirklichkeit","Werbeprodukte"], a:0, hint:"Er misstraute der Wirklichkeit.", explain:"Sinngemäß: Was er nicht sehen kann, war ihm wichtiger als das Sichtbare."},
+        {type:"choice", q:"„Things Are Queer“ (1973) besteht aus wie vielen Fotos?", options:["Neun","Zwei","Hundert"], a:0, hint:"Eine kurze Bildfolge.", explain:"Neun Schwarz-Weiß-Fotos."},
+        {type:"truefalse", q:"In „Things Are Queer“ verändern sich die Größenverhältnisse ständig – und die Sequenz endet, wo sie begonnen hat.", a:true, hint:"Ein Kreislauf.", explain:"Richtig: Maßstabssprünge und ein Bild-im-Bild-Kreislauf verunsichern die Betrachtenden."},
+        {type:"choice", q:"Mit welchem Mittel zeigt Michals in „The Spirit Leaves the Body“ (1968) eine Seele, die den Körper verlässt?", options:["Mehrfachbelichtung (Doppelbelichtung)","Farbfilter","Collage aus Zeitungen"], a:0, hint:"Durchscheinende Figur.", explain:"Durch Mehrfachbelichtung erscheint eine transparente Figur."},
+        {type:"gap", q:"Michals' Fotos sind keine Schnappschüsse, sondern mit Freunden geplant und ___.", a:["inszeniert","gestellt","arrangiert"], hint:"Wie im Theater.", explain:"Inszenierte Fotografie statt dokumentarischer Fotografie."},
+        {type:"choice", q:"Wo wurden 1970 seine frühen Sequenzen ausgestellt?", options:["Im Museum of Modern Art (MoMA), New York","Im Louvre","In der Tate Modern"], a:0, hint:"Ein berühmtes New Yorker Museum.", explain:"1970 zeigte das MoMA seine Sequenzen."}
+      ],
+      profi:[
+        {type:"choice", q:"Wogegen richtete sich Michals mit seinen Sequenzen?", options:["Gegen die Idee des einen „entscheidenden Augenblicks“ der Fotografie","Gegen die Farbfotografie","Gegen das Fotografieren von Menschen"], a:0, hint:"Henri Cartier-Bresson.", explain:"Statt eines einzigen perfekten Moments erzählt er Zeit und Geschichte in Folgen."},
+        {type:"truefalse", q:"Michals sah den Text auf seinen Fotos als Ergänzung: Er sagt, was das Bild nicht zeigen kann.", a:true, hint:"Text und Bild arbeiten zusammen.", explain:"Richtig: Die Handschrift wirkt persönlich, wie eine sprechende Stimme."},
+        {type:"choice", q:"Was verbindet Michals mit Magritte?", options:["Beide stellen die Wirklichkeit in Frage und spielen mit Bild, Wort und Rätsel","Beide malten mit Öl","Beide waren Bildhauer"], a:0, hint:"„Ceci n'est pas une pipe“ und handgeschriebene Texte.", explain:"Beide irritieren mit Alltagsszenen und dem Verhältnis von Bild und Sprache."},
+        {type:"choice", q:"Welche Themen kehren bei Michals immer wieder?", options:["Tod, Liebe, Begehren, Traum, Zeit und Erinnerung","Technik und Maschinen","Sport und Wettkampf"], a:0, hint:"Existenzielle Fragen.", explain:"Michals fragt nach dem, was das Leben ausmacht – und was danach kommt."},
+        {type:"gap", q:"Eine Bildfolge, die wie ein kurzer Film eine Geschichte erzählt, nennt man ___.", a:["Sequenz","Fotosequenz","Bildsequenz"], hint:"Michals' wichtigste Form.", explain:"Sequenz – Michals gilt als einer ihrer wichtigsten Erfinder."},
+        {type:"truefalse", q:"Weil Michals inszeniert, ist seine Fotografie nicht weniger „wahr“ – sie zeigt eine innere Wahrheit.", a:true, hint:"Innere vs. äußere Wirklichkeit.", explain:"Richtig: Ähnlich wie im Surrealismus geht es um die Wirklichkeit des Inneren."}
+      ]},
+    { id:"mittel", icon:"🎞️", title:"Fotografische Mittel & Deutung", sub:"Sequenz · Belichtung · Text-Bild",
+      basis:[
+        {type:"choice", q:"Zwei Bilder liegen übereinander, weil der Film zweimal belichtet wurde. Das ist eine …", options:["Doppelbelichtung","Unterbelichtung","Überbelichtung"], a:0, hint:"Doppelt belichtet.", explain:"Doppel-/Mehrfachbelichtung erzeugt durchscheinende Figuren."},
+        {type:"truefalse", q:"Bewegungsunschärfe entsteht, wenn sich etwas während einer längeren Belichtungszeit bewegt.", a:true, hint:"Verwischt.", explain:"Richtig – Michals nutzt sie für Geister- und Traumwirkungen."},
+        {type:"choice", q:"Was ist ein „Text-Bild-Verhältnis“?", options:["Wie Text und Bild zusammenwirken, sich ergänzen oder widersprechen","Die Schriftgröße","Das Papierformat"], a:0, hint:"Magritte und Michals.", explain:"Text kann erklären, erzählen, ironisieren oder dem Bild widersprechen."},
+        {type:"choice", q:"Eine Fotofolge liest man meist …", options:["von links nach rechts wie einen Comic oder Film","nur das letzte Bild","von unten nach oben"], a:0, hint:"Wie eine Geschichte.", explain:"Sequenzen werden nacheinander gelesen – Zeit wird sichtbar."},
+        {type:"gap", q:"Fotografie, bei der die Szene bewusst geplant und gestellt wird, heißt ___ Fotografie.", a:["inszenierte","inszeniert","gestellte"], hint:"Theater.", explain:"Inszenierte Fotografie – Gegenteil: dokumentarische Fotografie."},
+        {type:"choice", q:"Was wirkt in einer Fotografie besonders „surreal“?", options:["Ein unmögliches Ereignis in einer ganz alltäglichen Umgebung","Ein scharfes Passfoto","Ein Foto einer Speisekarte"], a:0, hint:"Alltag + Unmögliches.", explain:"Gerade das Alltägliche macht das Unmögliche glaubwürdig."}
+      ],
+      standard:[
+        {type:"choice", q:"Was bewirkt ein plötzlicher Maßstabswechsel in einer Sequenz (z. B. riesige Füße in einem winzigen Bad)?", options:["Verunsicherung: Was ist groß, was ist klein, was ist echt?","Nichts – das ist ein Fehler","Mehr Schärfe"], a:0, hint:"„Things Are Queer“.", explain:"Maßstabsbrüche stellen unsere Wahrnehmung in Frage."},
+        {type:"truefalse", q:"Eine Sequenz kann Zeit darstellen – etwas, das ein Einzelfoto nur schwer kann.", a:true, hint:"Vorher – nachher.", explain:"Richtig: Abfolge = Zeit und Veränderung."},
+        {type:"choice", q:"Welche Wirkung hat die Handschrift statt gedruckter Schrift?", options:["Persönlich, intim, wie eine Stimme","Offiziell und kühl","Werbewirksam"], a:0, hint:"Michals: wie jemand, der spricht.", explain:"Die Handschrift wirkt nah und persönlich."},
+        {type:"gap", q:"Ein Bild, das sich selbst oder ein anderes Bild in sich enthält, nennt man „Bild im ___“.", a:["Bild"], hint:"Wie eine Matrjoschka.", explain:"Bild im Bild – zentral in „Things Are Queer“."},
+        {type:"choice", q:"Welche Lesart passt zu einer Sequenz, die endet, wo sie begann?", options:["Kreislauf, Endlosschleife, keine sichere Wirklichkeit","Ein klares Happy End","Ein Fehler beim Drucken"], a:0, hint:"Zurück zum Anfang.", explain:"Zirkuläre Struktur: Die Wirklichkeit „dreht sich im Kreis“."},
+        {type:"choice", q:"Wie nennt man die Einteilung eines Fotos in Vorder-, Mittel- und Hintergrund?", options:["Bildgründe / Raumebenen","Einstellungsgrößen","Blendenstufen"], a:0, hint:"Wie bei der Bildanalyse.", explain:"Bildgründe – auch in der Fotoanalyse wichtig."}
+      ],
+      profi:[
+        {type:"sort", q:"Ordne die Schritte einer Analyse einer Fotosequenz.", items:["Erster Eindruck","Angaben (Fotograf, Titel, Jahr, Anzahl der Bilder)","Beschreibung Bild für Bild","Analyse der Mittel (Belichtung, Maßstab, Text, Abfolge)","Interpretation (z. B. Bezug zum Surrealismus)","Beurteilung"], hint:"Wie bei jeder Bildanalyse.", explain:"Die Sequenz wird erst Bild für Bild beschrieben, dann als Ganzes gedeutet."},
+        {type:"choice", q:"Was ist ein überzeugendes Argument, Michals' Werk als „surrealistisch beeinflusst“ zu deuten?", options:["Er zeigt Traum, Unbewusstes und Unmögliches in alltäglicher Umgebung – mit Bezug zu Magritte","Er fotografiert in Schwarz-Weiß","Er lebte in New York"], a:0, hint:"Inhalt und Verfahren, nicht Äußerlichkeiten.", explain:"Inhaltliche und methodische Parallelen begründen die Deutung."},
+        {type:"truefalse", q:"Für eine kontextuelle Deutung von Michals ist wichtig, dass er gegen die damals vorherrschende dokumentarische Fotografie arbeitete.", a:true, hint:"Werkübergreifend.", explain:"Richtig: Sein Werk ist auch eine Gegenposition zur „reinen“ Reportagefotografie."},
+        {type:"choice", q:"Wie lässt sich die Mehrfachbelichtung in „The Spirit Leaves the Body“ deuten?", options:["Als sichtbar gemachte Seele – das Unsichtbare wird zum Bild","Als technischer Fehler","Als Werbung für eine Kamera"], a:0, hint:"Unsichtbares sichtbar machen.", explain:"Die Technik macht ein metaphysisches Thema anschaulich."},
+        {type:"gap", q:"Weil Michals Fotos mit Text, Bildfolge und Inszenierung verbindet, sagt man, er habe die ___ in die Fotografie gebracht.", a:["Erzählung","Narration","Geschichte","Erzählungen"], hint:"Er war ein „Storyteller“.", explain:"Michals gilt als großer Erzähler der Fotografie."},
+        {type:"choice", q:"Welche Formulierung ist eine begründete Bewertung?", options:["„Durch den Maßstabswechsel macht Michals überzeugend deutlich, wie unsicher Wahrnehmung ist.“","„Ich finde die Fotos komisch.“","„Die Fotos sind schwarz-weiß.“"], a:0, hint:"Urteil + Begründung aus der Analyse.", explain:"Eine Bewertung verbindet ein Urteil mit Belegen aus der Analyse."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Surrealismus", rows:[["Entstehung","1924 Paris · André Breton: Manifest des Surrealismus"],["Grundlagen","Traum · Unbewusstes · Sigmund Freud (Traumdeutung, 1899/1900)"],["Vorläufer","Dada (ab 1916)"],["Ziel","Traum und Wirklichkeit verbinden („Surrealität“)"],["Richtungen","veristisch (Dalí, Magritte) · automatistisch (Miró, Masson)"]]},
+    {title:"Künstler:innen & Werke", rows:[["Salvador Dalí","Die Beständigkeit der Erinnerung (1931) · paranoisch-kritische Methode"],["René Magritte","Der Verrat der Bilder – „Ceci n'est pas une pipe“ (1929)"],["Max Ernst","Frottage (1925) · Grattage · Collage"],["Meret Oppenheim","Objet / Frühstück im Pelz (1936)"],["Man Ray","Rayografie (Fotogramm) · Solarisation"],["Joan Miró","freie, biomorphe Formen"]]},
+    {title:"Surrealistische Verfahren", rows:[["Verfremdung","Vertrautes wird fremd"],["Kombination","Unvereinbares wird zusammengebracht"],["Metamorphose","Verwandlung von Formen"],["Doppelbild","eine Form, zwei Lesarten"],["Zufallstechniken","écriture automatique · cadavre exquis · Décalcomanie · Frottage"]]},
+    {title:"Duane Michals", rows:[["Lebensdaten","geb. 18.2.1932 McKeesport (USA) · gest. 9.6.2026 New York"],["Sequenzen","seit 1966 · 1970 im MoMA ausgestellt"],["Merkmale","inszeniert · schwarz-weiß · kleines Format · handgeschriebener Text"],["Werke","The Spirit Leaves the Body (1968) · Things Are Queer (1973, 9 Fotos)"],["Magritte","Besuch und Porträts 1965 · Buch „A Visit with Magritte“ (1981)"],["Themen","Tod, Liebe, Traum, Zeit, Erinnerung – das Unsichtbare"]]},
+    {title:"Fotografische Mittel", rows:[["Sequenz","Bildfolge, erzählt Zeit"],["Mehrfachbelichtung","durchscheinende, geisterhafte Figuren"],["Bewegungsunschärfe","lange Belichtung, Traumwirkung"],["Maßstabswechsel","Größenverhältnisse kippen"],["Text-Bild","Handschrift ergänzt das Unsichtbare"],["Bild im Bild","Kreislauf, Spiegelung der Wirklichkeit"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Vielleicht hast du nur geträumt.","Kein Problem – auch Magritte hat uns getäuscht.","Nicht ganz. Du schaffst das!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Surreal gut! 🌙","Genau so! ✅","Abi-reif! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Neuling","Träumer:in","Bildleser:in","Sequenzkenner:in","Surrealist:in","Kunstkenner:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#6b2fbf","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+<script src="/warp-in.js?v=5"></script>
+</body>
+</html>
