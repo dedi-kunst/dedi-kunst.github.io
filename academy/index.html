@@ -326,9 +326,13 @@ body{font-weight:500}.card p,.intro{font-weight:500}
    lv: "10" = Klasse 9/10 · "11" = Klasse 11 · "13" = Klasse 12/13 & Abi · "all" = alle
    ====================================================================== */
 const SECTIONS = [
-  { id: "kunst", title: "🎨 Kunst", intro: "Üben, rätseln, Kunst verstehen – für die GG24 und GG25.", items: [
+  { id: "gg24", title: "🎨 GG24", intro: "Üben, rätseln, Kunst verstehen – für die GG24.", items: [
     { icon: "💡", title: "Konzeptkunst – Übungsseite", info: "Wenn die Idee wichtiger ist als das Objekt: Duchamp, Kosuth, LeWitt & Co. in drei Stufen üben.", href: "/konzeptkunst/", lv: ["gg24"], tags: ["Konzeptkunst", "3 Stufen", "Spickzettel"], isNew: true },
     { icon: "🖼️", title: "Das leere Museum", info: "Escape Room: Herr Niemand hat alle Werke gestohlen – holt die Konzeptkunst zurück!", href: "/konzeptkunst-escape/", lv: ["gg24"], tags: ["Escape Room", "Teams", "45 Minuten"], isNew: true },
+  ]},
+  { id: "gg25", title: "🎨 GG25", intro: "Hier findest du bald Übungen und Escape Rooms für die GG25.", items: [
+  ]},
+  { id: "gg26", title: "🎨 GG26", intro: "Hier findest du bald Übungen und Escape Rooms für die GG26.", items: [
   ]},
   { id: "escape", title: "🔐 Escape Rooms", intro: "Spielt im Team gegen die Zeit – Rätsel lösen, Codes knacken, Englisch nebenbei.", items: [
     { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "Pläne durchkreuzen mit will & going to.", href: "/grand-theft-doener-3/", lv: ["10"], tags: ["Future", "45 Minuten"] },
@@ -340,25 +344,13 @@ const SECTIONS = [
     { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse: Wie kommt man raus aus dem Klima-Fatalismus?", href: "/doom-loop/", lv: ["13"], tags: ["Textanalyse", "60–90 Minuten", "mit KI-Feedback"] },
     { icon: "🖼", title: "What’s Yours Is Mine", info: "Kunst, Instagram und 100.000-Dollar-Selfies – Textanalyse im Kunstbetrieb.", href: "/whats-yours-is-mine/", lv: ["13"], tags: ["Textanalyse", "LK", "mit KI-Feedback"] },
   ]},
-  { id: "grammatik", title: "📚 Grammatik", intro: "Erklärungen, Spickzettel und Übungen – in deinem Tempo, so oft du willst.", items: [
-    { icon: "⚽", title: "Simple Past Quest", info: "Regelmäßig, unregelmäßig, Verneinung & Fragen.", href: "/simple-past-quest/", lv: ["10"], tags: ["Klasse 9/10", "Spickzettel"] },
-    { icon: "⏳", title: "Tense Quest", info: "Alle Zeiten bis Klasse 10 – Arcade mit Detektiv-Fällen & Boss-Kampf.", href: "/tense-quest/", lv: ["10"], tags: ["alle Zeiten", "Arcade"] },
-    { icon: "⚙️", title: "Engineering Grammar Lab", info: "Alle Zeiten & Strukturen mit Technik-Themen.", href: "/engineering-lab/", lv: ["13", "all"], tags: ["Berufskolleg", "Spickzettel"] },
-  ]},
-  { id: "abi", title: "🎓 Abi-Training", intro: "Trainiere die Aufgaben, die im Abi drankommen – mit Tipps, Formulierungshilfen und KI-Rückmeldung.", items: [
-    { icon: "📰", title: "Text Analysis Trainer", info: "These, Stilmittel, PEEL-Absätze und komplette Analysen üben – mit Rückmeldung.", href: "/academy/textanalyse/", lv: ["11", "13"], tags: ["Analysis", "mit KI-Feedback"], isNew: true },
-    { icon: "🖼️", title: "Cartoon Analysis Trainer", info: "Describe – analyse – evaluate: Cartoons Schritt für Schritt knacken.", href: "/academy/cartoon/", lv: ["11", "13"], tags: ["Cartoon", "mit KI-Feedback"], isNew: true },
-    { icon: "🥋", title: "Operator Dojo", info: "Abi-Operatoren trainieren: Lernkarten, Anforderungsbereiche, Fehler finden.", href: "/operatoren-dojo/", lv: ["11", "13"], tags: ["Gürtel-System"] },
-  ]},
-  { id: "skills", title: "🎧 Hören & Wörter", intro: "Hörverstehen trainieren, Vokabeln allein üben und im Duell festigen.", items: [
-    { icon: "🎧", title: "Listening Studio", info: "Erstelle dir deinen eigenen Hörtext – Thema und Niveau wählst du selbst. Mit Aufgaben und Lösung.", href: "/academy/listening/", lv: ["10", "11", "13", "all"], tags: ["A2–C1", "mit KI"], isNew: true },
-    { icon: "🛰️", title: "Vocab Voyager", info: "Vokabeln allein trainieren wie in einer Sprach-App: kurze Lektionen, schlaue Wiederholung und ein Vokabeltest mit Note – auch mit eigenen Themen.", href: "/academy/vokabeln/", lv: ["10", "11", "13", "all"], tags: ["allein üben", "Vokabeltest", "eigene Themen"], isNew: true },
-    { icon: "🥊", title: "Word Fighters", info: "Vokabel-Duell zu zweit an einem iPad – wer zuerst richtig tippt, trifft.", href: "/vokabel-duell/", lv: ["10", "11", "13", "all"], tags: ["zu zweit", "mit Sound"] },
+  { id: "begriffe", title: "📖 Kunst-Begriffe", intro: "Fachbegriffe der Kunst nachschlagen und üben – mit Spickzettel zum Ausdrucken.", items: [
+    { icon: "💡", title: "Konzeptkunst – Begriffe & Spickzettel", info: "Readymade, Dematerialisierung, Instruktion & Co.: üben in drei Stufen, Spickzettel zum Drucken.", href: "/konzeptkunst/", lv: ["gg24","gg25","gg26"], tags: ["Fachbegriffe", "Spickzettel"] },
   ]},
 ];
-const LEVELS = [["", "Alle"], ["gg24", "GG24"], ["gg25", "GG25"]];
+const LEVELS = [["", "Alle"], ["gg24", "GG24"], ["gg25", "GG25"], ["gg26", "GG26"]];
 const TINTS = ["#ffe3e0", "#dcebff", "#dff5e8", "#fff2c9", "#ece4ff", "#d9f3f5", "#ffe6cc"];
-const LVNAME = { "gg24": "GG24", "gg25": "GG25", "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
+const LVNAME = { "gg24": "GG24", "gg25": "GG25", "gg26": "GG26", "10": "Klasse 9/10", "11": "Klasse 11", "13": "Klasse 12/13", all: "Berufsschule" };
 
 const $ = (id) => document.getElementById(id), esc = ACA.esc;
 const S = { tab: SECTIONS[0].id, lv: "", q: "" };
