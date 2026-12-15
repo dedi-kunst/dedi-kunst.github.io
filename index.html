@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meine Kunst-Galaxy</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="/lib/fonts/jost.css" rel="stylesheet">
 <style>
 /* VOICE: edel, ruhig, aber einladend – ein Lehrerzimmer mit Humor
@@ -278,15 +277,15 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 .card .pair:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
 
 /* Galaxie-Foto als Hintergrund (Spiralgalaxie NGC 4414, Hubble-Weltraumteleskop · Bild: NASA / Hubble Heritage Team, gemeinfrei) */
-header{background:linear-gradient(180deg,rgba(8,14,30,.45),rgba(8,14,30,.25) 45%,rgba(15,29,51,.85)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center 42%/cover no-repeat,linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
-.cosmos{background:linear-gradient(180deg,rgba(15,29,51,.97) 0,rgba(15,29,51,.88) 260px,rgba(20,41,77,.9) 100%),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center/cover no-repeat fixed,#0f1d33}
+header{background:linear-gradient(180deg,rgba(8,14,30,.45),rgba(8,14,30,.25) 45%,rgba(15,29,51,.85)),linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
+.cosmos{background:linear-gradient(180deg,rgba(15,29,51,.97) 0,rgba(15,29,51,.88) 260px,rgba(20,41,77,.9) 100%),#0f1d33}
 .photo-credit{position:absolute;left:14px;top:10px;margin:0;z-index:3;font:600 11px/1.2 Jost,system-ui,sans-serif;color:rgba(255,255,255,.6);pointer-events:auto}
 .photo-credit a{color:inherit}
 h1{font-weight:800}
 
 /* Bessere Lesbarkeit */
 body{font-size:17px}
-header{background:linear-gradient(90deg,rgba(8,14,30,.82) 0%,rgba(8,14,30,.6) 50%,rgba(8,14,30,.25) 100%),linear-gradient(180deg,rgba(8,14,30,0) 55%,rgba(15,29,51,.9)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center 42%/cover no-repeat,linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
+header{background:linear-gradient(90deg,rgba(8,14,30,.82) 0%,rgba(8,14,30,.6) 50%,rgba(8,14,30,.25) 100%),linear-gradient(180deg,rgba(8,14,30,0) 55%,rgba(15,29,51,.9)),linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
 h1{text-shadow:0 2px 16px rgba(0,0,0,.55)}
 .sub{font-size:20px!important;line-height:1.55;color:#fff!important;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.7)}
 .search input{font-size:17px!important}
@@ -334,7 +333,6 @@ body{font-weight:500}.card p,.intro{font-weight:500}
       <circle class="lt" cx="16" cy="28" r="2.6" fill="#ffd36b"/><circle class="lt" cx="32" cy="32" r="2.6" fill="#ff8fa3"/><circle class="lt" cx="48" cy="33.5" r="2.6" fill="#8fd3ff"/><circle class="lt" cx="64" cy="32" r="2.6" fill="#ffd36b"/><circle class="lt" cx="80" cy="28" r="2.6" fill="#ff8fa3"/>
     </svg></div></div>
   <div class="sound"><button type="button" id="bgm" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span>Sphärenklang</button><button type="button" id="sfx" aria-pressed="true">🔔 Effekte</button></div>
-  <p class="photo-credit">Foto: Galaxie NGC 4414 · <a href="https://commons.wikimedia.org/wiki/File:NGC_4414_(NASA-med).jpg" target="_blank" rel="noopener">NASA / Hubble Heritage Team</a></p>
   <div class="wrap hero">
     <div>
       <h1>Meine <em>Kunst-Galaxy</em></h1>
@@ -438,22 +436,15 @@ const SECTIONS = [
     { icon: "📝", title: "Arbeitsblatt-Werkstatt", info: "Arbeitsblätter für jedes Fach zusammenklicken · Klasse, Niveau, Aufgabenarten, Differenzierung, Design · Live-Vorschau · Claude recherchiert & baut Word/PDF inkl. Lösung, Tafelbild, Erwartungshorizont oder ganze Reihe · kostenlos", href: "/arbeitsblatt-werkstatt/" },
     { icon: "🖋️", title: "Schreibwerkstatt", info: "KI-Feedback zu Texten von Lernenden (wie FelloFish) · alle Fächer & eigenes Material · getippt oder handschriftlich (Foto) · Ampel-Kriterien, Fehler, nächste Schritte · Lehrkraft-Ansicht mit Notenvorschlag · mit KI-Feedback", href: "/schreibwerkstatt/#lehrer" },
     { icon: "💡", iconImg: "/ideen-board/ideen-icon.png", title: "Ideen-Board", info: "Pinnwand wie Padlet & TaskCards … nur besser! · Spalten, freie Pinnwand mit Verbindungen, Mindmap, Kachel-Wand · Lernende pinnen live per QR-Code mit · Bilder, Links, YouTube, Likes & Kommentare", href: "/ideen-board/" },
-    { icon: "🎧", title: "Listening Studio", info: "Hörverstehen finden oder erstellen · echte Aufnahmen (BBC, VOA …) oder eigener KI-Hörtext · A1–C2 · fertiges Arbeitsblatt mit Punkten, Lösung & Notenschlüssel · Drucken/Word · MP3", href: "/hoerverstehen/" },
-    { icon: "🚀", title: "Lerngalaxie Academy (für Lernende)", info: "Die Plattform für Lernende · Escape Rooms, Grammatik, Abi-Training (Text- & Cartoon-Analyse), Listening, Vocab Voyager, Word Fighters · nur Inhalte für Lernende · Link: eure-adresse.github.io/academy", href: "/academy/", link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy/#qr" } },
+    { icon: "🚀", title: "Kunst-Galaxy Academy (für Lernende)", info: "Die Plattform für Lernende · Escape Rooms, Grammatik, Abi-Training (Text- & Cartoon-Analyse), Listening, Vocab Voyager, Word Fighters · nur Inhalte für Lernende · Link: eure-adresse.github.io/academy", href: "/academy/", link: { t: "📱 QR-Code für den Beamer zeigen", href: "/academy/#qr" } },
     { icon: "📱", title: "QR-Code-Generator", info: "Aus jedem Link einen QR-Code · groß am Beamer, als Bild für PowerPoint/Arbeitsblatt, kopieren oder drucken · Farbe, runder Stil, Emoji oder TSST-Logo in der Mitte · Druckblatt mit vielen Codes · kostenlos, Codes laufen nie ab", href: "/qr-code/" },
     { icon: "🪧", title: "Statement-Wand", info: "Mini-Präsentation für den Beamer · Statements & Fragen, Meinungslinie, Zwei Seiten, Vier Ecken · Lernende positionieren sich im Raum · weiter mit Pfeiltasten, Presenter oder Wischen · Titelkarte, live ändern, Countdown", href: "/statement-wand/" },
+    { icon: "🎟", title: "Exit Ticket", info: "Stundenabschluss per QR-Code · Selbsteinschätzung, Quizfrage, offene Fragen · Live-Auswertung", href: "/exit-ticket/" },
     { icon: "⏱️", title: "Timer", info: "Großer Beamer-Timer · Countdown, Stoppuhr & Abläufe wie Think-Pair-Share · Signale, Fokus-Klang, Vollbild · auch als Mini-Timer auf anderen Seiten einblendbar", href: "/timer/" },
     { icon: "🎰", title: "Der Freiwilligen-Automat", info: "Klassen-Randomizer als Spielautomat & Gruppen-Generator · Klassen anlegen, Joker, Aufgaben-Walze, Timer, Rollen · mit Sound", href: "/randomizer/" },
   ]},
-  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms mit Teams, Live-Ranking und Lehrkraft-Ansicht.", items: [
-    { icon: "🖼", title: "What’s Yours Is Mine", info: "Textanalyse · Guardian „Instagram, an artist and the $100,000 selfies“ · Englisch-LK · 60–90 Minuten · mit KI-Feedback", href: "/whats-yours-is-mine/" },
-    { icon: "🌱", title: "Doom Loop", info: "Sachtextanalyse · Cavendish „How to break out of the climate doom loop“ · Oberstufe GK · 60–90 Minuten · mit KI-Feedback", href: "/doom-loop/" },
-    { icon: "🐉", title: "Slay the Dragon", info: "Kurzgeschichte „The Dragon“ · Zusammenfassung & Charakterisierung · Klasse 11 · 60 Minuten · mit KI-Feedback", href: "/slay-the-dragon/", link: { t: "🔗 Schritt 2 · Textanalyse: Slay the Dragon Part 2", href: "/short-story-lab/" } },
-    { icon: "🐉", title: "Slay the Dragon Part 2", info: "Textanalyse der Kurzgeschichte „The Dragon“ · Lernpfad für 2 Doppelstunden · Kl. 11 (B2) · Warm-up, Info, Lesen, Spannungskurve, Merkmal-Detektive · Text mit KI-Feedback · Checkpoints & Lehrkraft-Ansicht", href: "/short-story-lab/", link: { t: "🔗 Schritt 1 · Textverständnis: Slay the Dragon", href: "/slay-the-dragon/" } },
-    { icon: "🥙", title: "Grand Theft Döner 3: Tomorrow Never Döners", info: "will & going to · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-3/" },
-    { icon: "🥙", title: "Grand Theft Döner 4: Been There, Döner That", info: "Simple Past & Present Perfect · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-4/" },
-    { icon: "🥙", title: "Grand Theft Döner 5: Back to the Döner", info: "Finale · alle Zeiten gemischt · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-5/" },
-    { icon: "🥙", title: "Grand Theft Döner 6: Smooth Operators", info: "Adjektive & Adverbien · Klasse 10 · 45 Minuten", href: "/grand-theft-doener-6/" },
+  { id: "escape", title: "🔐 Escape Rooms", intro: "Spielbare Escape Rooms zur Kunst – mit Teams, Live-Ranking und Lehrkraft-Ansicht.", items: [
+    { icon: "🖼️", title: "Das leere Museum – Escape Room Konzeptkunst", info: "Konzeptkunst · GG24 · Teams · Live-Ranking · Lehrkraft-Ansicht · 45 Minuten", href: "/konzeptkunst-escape/" },
   ]},
 
   { id: "begriffe", title: "📖 Kunst-Begriffe", intro: "Fachbegriffe der Kunst nachschlagen, lernen und üben – mit Spickzetteln zum Drucken.", items: [
