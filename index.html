@@ -41,7 +41,7 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;
 .hello{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--bronze3);background:rgba(216,173,116,.14);border:1px solid rgba(216,173,116,.35);border-radius:99px;padding:6px 14px;margin:0 0 16px}
 .hello i{font-style:normal;display:inline-block;animation:wave 2.6s ease-in-out infinite;transform-origin:70% 70%}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(16deg)}20%,40%{transform:rotate(-8deg)}}
-h1{font:600 clamp(40px,6.4vw,72px)/1.02 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h1{font:600 clamp(40px,6.4vw,72px)/1.02 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
 h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(--bronze2) 30%,#fff3dc 45%,var(--bronze2) 60%,var(--bronze) 100%) 0 0/250% 100%;animation:shimmer 6s ease-in-out infinite;-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes shimmer{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .academy-cta{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:9px 18px 9px 14px;border-radius:99px;background:#f7efe2;color:#14223a;border:1px solid rgba(216,173,116,.7);font:700 15px/1.2 "Nunito Sans",sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:transform .15s ease,background .15s ease,box-shadow .15s ease}
@@ -118,7 +118,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,var(--bronze) 0%,var(-
 .card:hover .ico{transform:rotate(-10deg) scale(1.08)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(300px circle at var(--mx,50%) var(--my,0%),rgba(216,173,116,.16),transparent 45%);opacity:0;transition:opacity .25s}
 .card:hover::after{opacity:1}
-.card h3{margin:0;font:600 21px/1.18 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
+.card h3{margin:0;font:600 21px/1.18 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100}
 .card .sec{display:block;font-size:13px;font-weight:700;color:var(--bronze);margin-bottom:2px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:13.5px;font-weight:600;background:var(--chip);color:var(--mut);border-radius:99px;padding:3px 11px;line-height:1.45}
@@ -163,7 +163,7 @@ footer p{margin:0;padding-top:20px;border-top:1px solid var(--line);display:flex
 #warp .dest{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;color:#fff;padding:20px}
 #warp .big{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle at 35% 30%,#fff7e6,var(--bronze2) 60%,var(--bronze));box-shadow:0 0 60px 10px rgba(216,173,116,.45)}
 #warp .lab{font:600 15px "Nunito Sans",sans-serif;color:var(--bronze3);letter-spacing:.02em}
-#warp .ttl{font:600 clamp(28px,5vw,46px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;max-width:16em;text-wrap:balance}
+#warp .ttl{font:600 clamp(28px,5vw,46px)/1.1 "Nunito Sans",system-ui,sans-serif;font-variation-settings:"SOFT" 100;max-width:16em;text-wrap:balance}
 #warp.wgo{animation:wIn .9s cubic-bezier(.6,0,.4,1) forwards}
 #warp.wgo .big{animation:bigIn 1.6s cubic-bezier(.2,.8,.3,1) both .25s}
 #warp.wgo .dest{animation:dOut .5s ease-in forwards 1.35s}
@@ -276,6 +276,13 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
 .card .pair{position:relative;z-index:2;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:7px 13px;min-height:36px;border-radius:999px;background:rgba(216,173,116,.16);border:1px dashed rgba(166,120,60,.55);color:light-dark(#8a5a1c,#f1d9b0);text-decoration:none;font-weight:800;font-size:13.5px;cursor:pointer}
 .card .pair:hover{background:rgba(216,173,116,.3)}
 .card .pair:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+
+/* Galaxie-Foto als Hintergrund (Spiralgalaxie NGC 4414, Hubble-Weltraumteleskop · Bild: NASA / Hubble Heritage Team, gemeinfrei) */
+header{background:linear-gradient(180deg,rgba(8,14,30,.45),rgba(8,14,30,.25) 45%,rgba(15,29,51,.85)),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center 42%/cover no-repeat,linear-gradient(165deg,var(--navy2),var(--navy) 75%)}
+.cosmos{background:linear-gradient(180deg,rgba(15,29,51,.97) 0,rgba(15,29,51,.88) 260px,rgba(20,41,77,.9) 100%),url("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/NGC_4414_%28NASA-med%29.jpg/1280px-NGC_4414_%28NASA-med%29.jpg") center/cover no-repeat fixed,#0f1d33}
+.photo-credit{position:absolute;left:14px;top:10px;margin:0;z-index:3;font:600 11px/1.2 "Nunito Sans",system-ui,sans-serif;color:rgba(255,255,255,.6);pointer-events:auto}
+.photo-credit a{color:inherit}
+h1{font-weight:800}
 </style>
 </head>
 <body>
@@ -291,13 +298,14 @@ footer p{border-top:0!important;font-weight:700;background:rgba(15,29,51,.55);-w
       <circle class="lt" cx="16" cy="28" r="2.6" fill="#ffd36b"/><circle class="lt" cx="32" cy="32" r="2.6" fill="#ff8fa3"/><circle class="lt" cx="48" cy="33.5" r="2.6" fill="#8fd3ff"/><circle class="lt" cx="64" cy="32" r="2.6" fill="#ffd36b"/><circle class="lt" cx="80" cy="28" r="2.6" fill="#ff8fa3"/>
     </svg></div></div>
   <div class="sound"><button type="button" id="bgm" aria-pressed="false"><span class="eq"><b></b><b></b><b></b></span>Sphärenklang</button><button type="button" id="sfx" aria-pressed="true">🔔 Effekte</button></div>
+  <p class="photo-credit">Foto: Galaxie NGC 4414 · <a href="https://commons.wikimedia.org/wiki/File:NGC_4414_(NASA-med).jpg" target="_blank" rel="noopener">NASA / Hubble Heritage Team</a></p>
   <div class="wrap hero">
     <div>
       <h1>Meine <em>Kunst-Galaxy</em></h1>
       <p class="sub">Übungsseiten, Escape Rooms und kleine Werkzeuge für den Kunstunterricht – einfach antippen und loslegen.</p>
-      <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Simple Past" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button type="button" class="q-clear" id="qClear" aria-label="Suche löschen" hidden>✕</button></label>
+      <label class="search"><input type="search" id="q" placeholder="Suchen, z. B. Konzeptkunst" aria-label="Suchen" autocomplete="off"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><button type="button" class="q-clear" id="qClear" aria-label="Suche löschen" hidden>✕</button></label>
       <div class="q-status" id="qStatus" aria-live="polite" hidden><button type="button" class="q-jump" id="qJump"></button></div>
-      <div><a class="academy-cta" href="/academy/"><span aria-hidden="true">🚀</span><span>Hier geht’s zur Lerngalaxie Academy <small>(für Lernende)</small></span><span class="arr" aria-hidden="true">→</span></a></div>
+      <div><a class="academy-cta" href="/academy/"><span aria-hidden="true">🚀</span><span>Hier geht’s zur Kunst-Galaxy Academy <small>(für Lernende)</small></span><span class="arr" aria-hidden="true">→</span></a></div>
     </div>
     <div class="world" aria-hidden="true">
       <svg viewBox="0 0 400 400" id="world"><g class="float">

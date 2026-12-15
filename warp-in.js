@@ -40,7 +40,7 @@
   var D = document, H = D.documentElement;
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var KEY = "lw-trip", BG = "radial-gradient(circle at 50% 50%,#1a2f4f,#060d18 70%)";
-  var FONT_T = "600 clamp(28px,5vw,46px)/1.15 Georgia,'Times New Roman',serif";
+  var FONT_T = "600 clamp(28px,5vw,46px)/1.15 system-ui,'Segoe UI',Roboto,Arial,sans-serif";
   var FONT_L = "600 15px/1.2 system-ui,'Segoe UI',Roboto,Arial,sans-serif";
   var DEMO = /^\/demo(\/|$)/;
 
